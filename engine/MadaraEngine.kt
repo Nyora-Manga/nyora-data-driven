@@ -10,6 +10,7 @@ import app.nyora.core.model.MangaTag
 import app.nyora.core.model.SortOrder
 import org.json.JSONObject
 import org.jsoup.Jsoup
+import kotlin.coroutines.cancellation.CancellationException
 import org.jsoup.nodes.Document
 import org.jsoup.nodes.Element
 import java.net.URLEncoder
@@ -234,13 +235,15 @@ class MadaraEngine(
 			val url = buildPathBrowseUrl(pb, page, order, query, filter)
 			return parseMangaList(fetchDoc(url), pb.container)
 		}
+		// The taxonomy archive cannot search, so it is only a fallback for unfiltered browsing.
+		val archive: (suspend () -> List<Manga>)? =
+			if (query.isNullOrEmpty()) ({ parseMangaList(fetchDoc(archiveUrl(page, order))) }) else null
 		return if (cfg.withoutAjax) {
 			// ---- withoutAjax: plain GET ?s=&post_type=wp-manga, then archive fallback --------
-			val viaSearch = runCatching {
-				parseMangaList(fetchDoc(withoutAjaxUrl(page, order, query, filter)))
-			}.getOrDefault(emptyList())
-			if (viaSearch.isNotEmpty() || !query.isNullOrEmpty()) viaSearch
-			else runCatching { parseMangaList(fetchDoc(archiveUrl(page, order))) }.getOrDefault(emptyList())
+			firstNonEmptyListing(
+				{ parseMangaList(fetchDoc(withoutAjaxUrl(page, order, query, filter))) },
+				archive,
+			)
 		} else {
 			// ---- AJAX: POST admin-ajax.php with the madara_load_more vars[...] template ------
 			val payload = createRequestTemplate()
@@ -337,18 +340,48 @@ class MadaraEngine(
 					if (it == ContentRating.ADULT) ADULT_SERIALIZED else ""
 			}
 
-			run {
-				val viaAjax = runCatching {
-					parseMangaList(fetchDoc("https://$domain/wp-admin/admin-ajax.php", method = "POST", form = payload))
-				}.getOrDefault(emptyList())
-				if (viaAjax.isNotEmpty()) return@run viaAjax
-				val viaSearch = runCatching {
-					parseMangaList(fetchDoc(withoutAjaxUrl(page, order, query, filter)))
-				}.getOrDefault(emptyList())
-				if (viaSearch.isNotEmpty() || !query.isNullOrEmpty()) return@run viaSearch
-				runCatching { parseMangaList(fetchDoc(archiveUrl(page, order))) }.getOrDefault(emptyList())
-			}
+			firstNonEmptyListing(
+				{ parseMangaList(fetchDoc("https://$domain/wp-admin/admin-ajax.php", method = "POST", form = payload)) },
+				{ parseMangaList(fetchDoc(withoutAjaxUrl(page, order, query, filter))) },
+				archive,
+			)
 		}
+	}
+
+	/**
+	 * Try the listing routes in order (admin-ajax → `?s=` search → taxonomy archive) and return the
+	 * first non-empty page. A route that fails with a transport error is skipped, so a dead
+	 * admin-ajax endpoint (403, 404, 5xx) does not take the whole site down with it. Two things are
+	 * never retried: cancellation, and an anti-bot signal from the host (a Cloudflare / NetShield
+	 * challenge, the desktop relay's `verification_required`), because another route cannot clear
+	 * them and a retry only hides them from the host and its solver. When every route fails the
+	 * first error surfaces instead of a silent empty list, so hosts can tell "no results" from
+	 * "unreachable".
+	 */
+	private suspend fun firstNonEmptyListing(vararg routes: (suspend () -> List<Manga>)?): List<Manga> {
+		var firstFailure: Throwable? = null
+		var answered = false
+		for (route in routes) {
+			if (route == null) continue
+			val page = try {
+				route()
+			} catch (e: CancellationException) {
+				throw e
+			} catch (e: Exception) {
+				if (e.isAntiBotSignal()) throw e
+				if (firstFailure == null) firstFailure = e
+				continue
+			}
+			answered = true
+			if (page.isNotEmpty()) return page
+		}
+		if (!answered) firstFailure?.let { throw it }
+		return emptyList()
+	}
+
+	private fun Throwable.isAntiBotSignal(): Boolean = generateSequence(this) { it.cause }.any { t ->
+		val message = t.message.orEmpty().lowercase()
+		ANTI_BOT_SIGNALS.any { it in message }
 	}
 
 	/**
@@ -1098,6 +1131,9 @@ class MadaraEngine(
 	private fun localeFor(tag: String): Locale = Locale.forLanguageTag(tag)
 
 	private companion object {
+		/** Lower-cased fragments that mark a host's anti-bot error; see [firstNonEmptyListing]. */
+		private val ANTI_BOT_SIGNALS = listOf("verification_required", "challenge", "cloudflare", "netshield", "anti-bot", "antibot")
+
 		private const val KEY_DOMAIN = "domain"
 		private const val RATING_UNKNOWN = -1f
 
