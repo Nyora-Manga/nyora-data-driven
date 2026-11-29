@@ -1,6 +1,19 @@
 {
  "sources": [
   {
+   "id": "afroditscans",
+   "name": "AfroditScans",
+   "lang": "tr",
+   "nsfw": false,
+   "contentType": "MANGA",
+   "engine": "afroditscans",
+   "domain": "afroditscans.com",
+   "broken": false,
+   "pageSize": 20,
+   "config": {},
+   "needsCustomLogic": false
+  },
+  {
    "id": "komikzoid",
    "name": "KomikzoId",
    "lang": "id",
@@ -107,13 +120,14 @@
    "nsfw": false,
    "contentType": "MANGA",
    "engine": "baozimh",
-   "domain": "www.baozimh.com",
+   "domain": "baozimh.org",
    "config": {
     "listApiPath": "/api/bzmhq/amp_comic_list",
     "searchPath": "/search",
     "tagsPath": "/classify",
     "pageSize": 36
-   }
+   },
+   "broken": false
   },
   {
    "id": "batoto",
@@ -183,7 +197,7 @@
    "engine": "cupfox",
    "domain": "www.mangahaus.com",
    "broken": true,
-   "brokenReason": "disabled by canonical source health patch",
+   "brokenReason": "ParkLogic-parked/monetized redirect domain (openresty 'Redirecting...' shim POSTing to router.parklogic.com); not a live manga site. Confirmed 2026-10-26.",
    "pageSize": 24,
    "config": {},
    "needsCustomLogic": false
@@ -323,7 +337,7 @@
    "nsfw": false,
    "contentType": "MANGA",
    "engine": "fmreader",
-   "domain": "welovemanga.one",
+   "domain": "welovemanga.net",
    "broken": false,
    "pageSize": 20,
    "config": {
@@ -425,9 +439,8 @@
    "nsfw": false,
    "contentType": "MANGA",
    "engine": "foolslide",
-   "domain": "www.ramareader.it",
-   "broken": true,
-   "brokenReason": "disabled by canonical source health patch",
+   "domain": "ramareader.it",
+   "broken": false,
    "pageSize": 25,
    "config": {
     "listUrl": "read/directory/",
@@ -602,7 +615,7 @@
    "nsfw": true,
    "contentType": "HENTAI",
    "engine": "galleryadults",
-   "domain": "doujindesu.uk",
+   "domain": "doujin-desu.id",
    "broken": false,
    "pageSize": 25,
    "config": {
@@ -1094,9 +1107,9 @@
    "nsfw": false,
    "contentType": "MANGA",
    "engine": "heancms",
-   "domain": "luacomic.com",
+   "domain": "luacomic.org",
    "altDomains": [],
-   "broken": true,
+   "broken": false,
    "pageSize": 20,
    "config": {
     "datePattern": "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'",
@@ -1112,9 +1125,9 @@
    "nsfw": false,
    "contentType": "MANGA",
    "engine": "heancms",
-   "domain": "site.modescanlator.net",
+   "domain": "modescanlator.com",
    "altDomains": [],
-   "broken": true,
+   "broken": false,
    "pageSize": 20,
    "config": {
     "apiPath": "api.modescanlator.net"
@@ -1196,7 +1209,7 @@
    "nsfw": true,
    "contentType": "HENTAI",
    "engine": "heancms",
-   "domain": "visualikigai.com",
+   "domain": "ikigaimangas.com",
    "altDomains": [],
    "broken": false,
    "pageSize": 20,
@@ -1228,20 +1241,6 @@
     "chapterHrefInChild": true
    },
    "needsCustomLogic": true
-  },
-  {
-   "id": "LEGIONSCANS",
-   "name": "CerberusSeries",
-   "lang": "es",
-   "nsfw": false,
-   "contentType": "MANGA",
-   "engine": "heancmsalt",
-   "domain": "legionscans.com",
-   "broken": true,
-   "pageSize": 18,
-   "config": {},
-   "antiBot": "cloudflare",
-   "needsCustomLogic": false
   },
   {
    "id": "MANGAESP",
@@ -1290,7 +1289,7 @@
    "nsfw": false,
    "contentType": "MANGA",
    "engine": "hotcomics",
-   "domain": "daycomics.me",
+   "domain": "daycomics.com",
    "broken": false,
    "pageSize": 24,
    "config": {
@@ -1324,8 +1323,8 @@
    "nsfw": false,
    "contentType": "MANGA",
    "engine": "hotcomics",
-   "domain": "toomics.top",
-   "broken": true,
+   "domain": "toomics.com",
+   "broken": false,
    "pageSize": 24,
    "config": {
     "langPath": "/de",
@@ -1712,9 +1711,9 @@
    "nsfw": false,
    "contentType": "MANGA",
    "engine": "keyoapp",
-   "domain": "agrcomics.com",
+   "domain": "agscomics.com",
    "altDomains": [],
-   "broken": true,
+   "broken": false,
    "config": {
     "coverSelectors": [
      "div.bg-cover[style*=background-image]",
@@ -1784,9 +1783,9 @@
    "nsfw": false,
    "contentType": "MANGA",
    "engine": "keyoapp",
-   "domain": "laidbackscans.org",
+   "domain": "laidbackscans.com",
    "altDomains": [],
-   "broken": true,
+   "broken": false,
    "config": {},
    "needsCustomLogic": false
   },
@@ -1828,7 +1827,8 @@
    "altDomains": [],
    "broken": true,
    "config": {},
-   "needsCustomLogic": false
+   "needsCustomLogic": false,
+   "brokenReason": "SPA-recon 2026-10-26: domain dead/parked/repurposed (for-sale park, gambling/affiliate redirect, or gone) — not a manga site."
   },
   {
    "id": "REZOSCANS",
@@ -1854,11 +1854,12 @@
    "engine": "keyoapp",
    "domain": "4uscans.com",
    "altDomains": [],
-   "broken": false,
+   "broken": true,
    "config": {},
    "antiBot": "cloudflare",
    "cfWall": "B",
-   "needsCustomLogic": false
+   "needsCustomLogic": false,
+   "brokenReason": "ParkLogic-parked/monetized redirect domain (openresty 'Redirecting...' shim POSTing to router.parklogic.com); not a live manga site. Confirmed 2026-10-26."
   },
   {
    "id": "STARBOUNDSCANS",
@@ -1945,13 +1946,12 @@
    "nsfw": false,
    "contentType": "MANHUA",
    "engine": "liliana",
-   "domain": "manhuagold.top",
-   "broken": true,
+   "domain": "manhuagold.net",
+   "broken": false,
    "pageSize": 24,
    "config": {
     "pageSize": 24
-   },
-   "brokenReason": "disabled by canonical source health patch"
+   }
   },
   {
    "id": "manhuaplusorg",
@@ -2008,9 +2008,9 @@
    "nsfw": true,
    "contentType": "HENTAI",
    "engine": "madara",
-   "domain": "alliedfansub.net",
+   "domain": "alliedfansub.vip",
    "altDomains": [],
-   "broken": true,
+   "broken": false,
    "pageSize": 20,
    "config": {
     "datePattern": "dd/MM/yyyy"
@@ -2276,12 +2276,13 @@
    "engine": "madara",
    "domain": "arcticscan.top",
    "altDomains": [],
-   "broken": false,
+   "broken": true,
    "pageSize": 12,
    "config": {
     "datePattern": "yyyy-MM-dd"
    },
-   "needsCustomLogic": false
+   "needsCustomLogic": false,
+   "brokenReason": "SPA-recon 2026-10-26: domain dead/parked/repurposed (for-sale park, gambling/affiliate redirect, or gone) — not a manga site."
   },
   {
    "id": "ARGOSCOMICS",
@@ -2289,9 +2290,9 @@
    "lang": "pt",
    "nsfw": false,
    "engine": "madara",
-   "domain": "argoscomic.com",
+   "domain": "argoscomics.online",
    "altDomains": [],
-   "broken": true,
+   "broken": false,
    "pageSize": 12,
    "config": {},
    "needsCustomLogic": false
@@ -2302,10 +2303,9 @@
    "lang": "tr",
    "nsfw": false,
    "engine": "madara",
-   "domain": "armoniscans.net",
+   "domain": "armoniscans.top",
    "altDomains": [],
-   "broken": true,
-   "brokenReason": "dead upstream, no verified successor (2026-07 recovery sweep)",
+   "broken": false,
    "pageSize": 12,
    "config": {
     "tagPrefix": "tur/"
@@ -2346,10 +2346,9 @@
    "lang": "en",
    "nsfw": false,
    "engine": "madara",
-   "domain": "arvencomics.com",
+   "domain": "arvenscans.net",
    "altDomains": [],
-   "broken": true,
-   "brokenReason": "dead upstream, no verified successor (2026-07 recovery sweep)",
+   "broken": false,
    "pageSize": 12,
    "config": {
     "listUrl": "comic/",
@@ -2460,7 +2459,7 @@
    "domain": "atemporal.cloud",
    "altDomains": [],
    "broken": true,
-   "brokenReason": "disabled by canonical source health patch",
+   "brokenReason": "ParkLogic-parked/monetized redirect domain (openresty 'Redirecting...' shim POSTing to router.parklogic.com); not a live manga site. Confirmed 2026-10-26.",
    "pageSize": 12,
    "config": {
     "datePattern": "d 'de' MMMM 'de' yyyy",
@@ -2489,9 +2488,9 @@
    "lang": "es",
    "nsfw": false,
    "engine": "madara",
-   "domain": "scansatlanticos.com",
+   "domain": "atlantisscan.com",
    "altDomains": [],
-   "broken": true,
+   "broken": false,
    "pageSize": 50,
    "config": {
     "datePattern": "dd/MM/yyyy"
@@ -2506,10 +2505,11 @@
    "engine": "madara",
    "domain": "babelwuxia.com",
    "altDomains": [],
-   "broken": false,
+   "broken": true,
    "pageSize": 12,
    "config": {},
-   "needsCustomLogic": false
+   "needsCustomLogic": false,
+   "brokenReason": "ParkLogic-parked/monetized redirect domain (openresty 'Redirecting...' shim POSTing to router.parklogic.com); not a live manga site. Confirmed 2026-10-26."
   },
   {
    "id": "BAKAMAN",
@@ -2563,7 +2563,7 @@
    "lang": "es",
    "nsfw": false,
    "engine": "madara",
-   "domain": "barmanga.com",
+   "domain": "barmanga.net",
    "altDomains": [],
    "broken": false,
    "pageSize": 12,
@@ -2652,7 +2652,8 @@
    "config": {
     "datePattern": "MMMM dd, yyyy"
    },
-   "needsCustomLogic": false
+   "needsCustomLogic": false,
+   "brokenReason": "ParkLogic-parked/monetized redirect domain (openresty 'Redirecting...' shim POSTing to router.parklogic.com); not a live manga site. Confirmed 2026-10-26."
   },
   {
    "id": "BIRDTOON",
@@ -2712,10 +2713,11 @@
    "engine": "madara",
    "domain": "bookmanga.com",
    "altDomains": [],
-   "broken": false,
+   "broken": true,
    "pageSize": 20,
    "config": {},
-   "needsCustomLogic": false
+   "needsCustomLogic": false,
+   "brokenReason": "SPA-recon 2026-10-26: domain dead/parked/repurposed (for-sale park, gambling/affiliate redirect, or gone) — not a manga site."
   },
   {
    "id": "BORUTOEXPLORER",
@@ -2758,12 +2760,13 @@
    "engine": "madara",
    "domain": "brmangas.top",
    "altDomains": [],
-   "broken": false,
+   "broken": true,
    "pageSize": 10,
    "config": {
     "datePattern": "dd 'de' MMMMM 'de' yyyy"
    },
-   "needsCustomLogic": false
+   "needsCustomLogic": false,
+   "brokenReason": "SPA-recon 2026-10-26: domain dead/parked/repurposed (for-sale park, gambling/affiliate redirect, or gone) — not a manga site."
   },
   {
    "id": "BURNINGSCANS",
@@ -2844,7 +2847,8 @@
    "config": {
     "datePattern": "dd 'de' MMMMM 'de' yyyy"
    },
-   "needsCustomLogic": false
+   "needsCustomLogic": false,
+   "brokenReason": "Google successor domain is a ParkLogic-parked/monetized redirect (openresty interstitial POSTing to router.parklogic.com), not a live manga site; reverted 2026-10-26."
   },
   {
    "id": "CLOVERMANGA",
@@ -2888,7 +2892,8 @@
    "config": {
     "datePattern": "dd/MM/yyyy"
    },
-   "needsCustomLogic": false
+   "needsCustomLogic": false,
+   "brokenReason": "SPA-recon 2026-10-26: domain dead/parked/repurposed (for-sale park, gambling/affiliate redirect, or gone) — not a manga site."
   },
   {
    "id": "COFFEE_MANGA",
@@ -2896,13 +2901,12 @@
    "lang": "en",
    "nsfw": false,
    "engine": "madara",
-   "domain": "coffeemanga.ink",
+   "domain": "coffeemanga.net",
    "altDomains": [],
-   "broken": true,
+   "broken": false,
    "pageSize": 12,
    "config": {},
-   "needsCustomLogic": false,
-   "brokenReason": "domain does not resolve"
+   "needsCustomLogic": false
   },
   {
    "id": "COLORED_MANGA",
@@ -2917,7 +2921,8 @@
    "config": {
     "datePattern": "dd-MMM"
    },
-   "needsCustomLogic": false
+   "needsCustomLogic": false,
+   "brokenReason": "SPA-recon 2026-10-26: domain dead/parked/repurposed (for-sale park, gambling/affiliate redirect, or gone) — not a manga site."
   },
   {
    "id": "COMICARAB",
@@ -2991,9 +2996,9 @@
    "lang": "en",
    "nsfw": false,
    "engine": "madara",
-   "domain": "creepyscans.com",
+   "domain": "creepyscans.org",
    "altDomains": [],
-   "broken": true,
+   "broken": false,
    "pageSize": 12,
    "config": {
     "stylePage": ""
@@ -3040,7 +3045,8 @@
    "config": {
     "datePattern": "d 'de' MMMMM 'de' yyyy"
    },
-   "needsCustomLogic": false
+   "needsCustomLogic": false,
+   "brokenReason": "SPA-recon 2026-10-26: domain dead/parked/repurposed (for-sale park, gambling/affiliate redirect, or gone) — not a manga site."
   },
   {
    "id": "DARKNEBULUS",
@@ -3066,7 +3072,8 @@
    "broken": true,
    "pageSize": 12,
    "config": {},
-   "needsCustomLogic": false
+   "needsCustomLogic": false,
+   "brokenReason": "ParkLogic-parked/monetized redirect domain (openresty 'Redirecting...' shim POSTing to router.parklogic.com); not a live manga site. Confirmed 2026-10-26."
   },
   {
    "id": "DARK_SCANS",
@@ -3076,7 +3083,7 @@
    "engine": "madara",
    "domain": "darkscans.net",
    "altDomains": [],
-   "broken": false,
+   "broken": true,
    "pageSize": 18,
    "config": {
     "listUrl": "mangas/",
@@ -3084,7 +3091,8 @@
    },
    "antiBot": "cloudflare",
    "cfWall": "B",
-   "needsCustomLogic": true
+   "needsCustomLogic": true,
+   "brokenReason": "SPA-recon 2026-10-26: domain dead/parked/repurposed (for-sale park, gambling/affiliate redirect, or gone) — not a manga site."
   },
   {
    "id": "DECADENCESCANS",
@@ -3107,15 +3115,14 @@
    "nsfw": true,
    "contentType": "HENTAI",
    "engine": "madara",
-   "domain": "fuchscans.com",
+   "domain": "deccalscans.net",
    "altDomains": [],
-   "broken": true,
+   "broken": false,
    "pageSize": 12,
    "config": {
     "tagPrefix": "turler/"
    },
-   "needsCustomLogic": false,
-   "brokenReason": "disabled by canonical source health patch"
+   "needsCustomLogic": false
   },
   {
    "id": "DIAMONDFANSUB",
@@ -3155,9 +3162,9 @@
    "lang": "tr",
    "nsfw": false,
    "engine": "madara",
-   "domain": "domalfansb.com.tr",
+   "domain": "domalfansub.com.tr",
    "altDomains": [],
-   "broken": true,
+   "broken": false,
    "pageSize": 12,
    "config": {
     "datePattern": "d MMMM yyyy",
@@ -3298,7 +3305,8 @@
    "broken": true,
    "pageSize": 20,
    "config": {},
-   "needsCustomLogic": false
+   "needsCustomLogic": false,
+   "brokenReason": "ParkLogic-parked/monetized redirect domain (openresty 'Redirecting...' shim POSTing to router.parklogic.com); not a live manga site. Confirmed 2026-10-26."
   },
   {
    "id": "ELITEMANGA",
@@ -3459,12 +3467,13 @@
    "engine": "madara",
    "domain": "fayscans.net",
    "altDomains": [],
-   "broken": false,
+   "broken": true,
    "pageSize": 12,
    "config": {
     "datePattern": "dd/MM/yyyy"
    },
-   "needsCustomLogic": false
+   "needsCustomLogic": false,
+   "brokenReason": "ParkLogic-parked/monetized redirect domain (openresty 'Redirecting...' shim POSTing to router.parklogic.com); not a live manga site. Confirmed 2026-10-26."
   },
   {
    "id": "FBSQUADS",
@@ -3592,7 +3601,8 @@
     "listUrl": "comic/",
     "tagPrefix": "comic-genre/"
    },
-   "needsCustomLogic": false
+   "needsCustomLogic": false,
+   "brokenReason": "ParkLogic-parked/monetized redirect domain (openresty 'Redirecting...' shim POSTing to router.parklogic.com); not a live manga site. Confirmed 2026-10-26."
   },
   {
    "id": "FREEMANGA",
@@ -3624,7 +3634,7 @@
     "datePattern": "MM/dd/yyyy"
    },
    "needsCustomLogic": false,
-   "brokenReason": "disabled by canonical source health patch"
+   "brokenReason": "SPA-recon 2026-10-26: domain dead/parked/repurposed (for-sale park, gambling/affiliate redirect, or gone) — not a manga site."
   },
   {
    "id": "FREEWEBTOONCOINS",
@@ -3750,9 +3760,9 @@
    "nsfw": true,
    "contentType": "HENTAI",
    "engine": "madara",
-   "domain": "gekkou.site",
+   "domain": "gekkou-gear.com",
    "altDomains": [],
-   "broken": true,
+   "broken": false,
    "pageSize": 12,
    "config": {
     "locale": "en"
@@ -3765,13 +3775,12 @@
    "lang": "tr",
    "nsfw": false,
    "engine": "madara",
-   "domain": "ghostfansub.co",
+   "domain": "ghostfansub.org",
    "altDomains": [],
-   "broken": true,
+   "broken": false,
    "pageSize": 18,
    "config": {},
-   "needsCustomLogic": false,
-   "brokenReason": "disabled by canonical source health patch"
+   "needsCustomLogic": false
   },
   {
    "id": "GHOSTSCAN",
@@ -3795,9 +3804,9 @@
    "lang": "tr",
    "nsfw": false,
    "engine": "madara",
-   "domain": "mangagezgini.site",
+   "domain": "mangagezginim.com",
    "altDomains": [],
-   "broken": true,
+   "broken": false,
    "pageSize": 18,
    "config": {
     "datePattern": "dd/MM/yyyy"
@@ -3816,7 +3825,7 @@
    "pageSize": 12,
    "config": {},
    "needsCustomLogic": false,
-   "brokenReason": "disabled by canonical source health patch"
+   "brokenReason": "SPA-recon 2026-10-26: domain dead/parked/repurposed (for-sale park, gambling/affiliate redirect, or gone) — not a manga site."
   },
   {
    "id": "GOODGIRLS",
@@ -3849,7 +3858,8 @@
    "config": {
     "datePattern": "dd/MM/yyyy"
    },
-   "needsCustomLogic": false
+   "needsCustomLogic": false,
+   "brokenReason": "ParkLogic-parked/monetized redirect domain (openresty 'Redirecting...' shim POSTing to router.parklogic.com); not a live manga site. Confirmed 2026-10-26."
   },
   {
    "id": "GOURMETSCANS",
@@ -3925,7 +3935,7 @@
    "domain": "guncelmanga.net",
    "altDomains": [],
    "broken": true,
-   "brokenReason": "disabled by canonical source health patch",
+   "brokenReason": "SPA-recon 2026-10-26: domain dead/parked/repurposed (for-sale park, gambling/affiliate redirect, or gone) — not a manga site.",
    "pageSize": 12,
    "config": {
     "datePattern": "d MMMM yyyy"
@@ -3963,7 +3973,8 @@
     "postReq": true
    },
    "antiBot": "cloudflare",
-   "needsCustomLogic": false
+   "needsCustomLogic": false,
+   "brokenReason": "SPA-recon 2026-10-26: domain dead/parked/repurposed (for-sale park, gambling/affiliate redirect, or gone) — not a manga site."
   },
   {
    "id": "HARIMANGA",
@@ -3976,7 +3987,8 @@
    "broken": true,
    "pageSize": 10,
    "config": {},
-   "needsCustomLogic": false
+   "needsCustomLogic": false,
+   "brokenReason": "SPA-recon 2026-10-26: domain dead/parked/repurposed (for-sale park, gambling/affiliate redirect, or gone) — not a manga site."
   },
   {
    "id": "HARMONYSCAN",
@@ -3997,7 +4009,7 @@
    "lang": "tr",
    "nsfw": false,
    "engine": "madara",
-   "domain": "hayalistic.com.tr",
+   "domain": "hayalistic.site",
    "altDomains": [],
    "broken": false,
    "pageSize": 24,
@@ -4207,15 +4219,14 @@
    "engine": "madara",
    "domain": "hentaiz2.com",
    "altDomains": [],
-   "broken": true,
+   "broken": false,
    "pageSize": 24,
    "config": {
     "listUrl": "truyen-hentai/",
     "tagPrefix": "the-loai/",
     "datePattern": "dd/MM/yyyy"
    },
-   "needsCustomLogic": true,
-   "brokenReason": "disabled by canonical source health patch"
+   "needsCustomLogic": true
   },
   {
    "id": "HENTAIZONE",
@@ -4294,10 +4305,9 @@
    "lang": "pt",
    "nsfw": false,
    "engine": "madara",
-   "domain": "hikariscan.org",
+   "domain": "hikariscan.com.br",
    "altDomains": [],
-   "broken": true,
-   "brokenReason": "disabled by canonical source health patch",
+   "broken": false,
    "pageSize": 12,
    "config": {},
    "needsCustomLogic": false
@@ -4369,9 +4379,9 @@
    "lang": "es",
    "nsfw": false,
    "engine": "madara",
-   "domain": "houseofotakus.xyz",
+   "domain": "houseofotakusv2.xyz",
    "altDomains": [],
-   "broken": true,
+   "broken": false,
    "pageSize": 12,
    "config": {},
    "needsCustomLogic": false
@@ -4382,9 +4392,9 @@
    "lang": "en",
    "nsfw": false,
    "engine": "madara",
-   "domain": "hunlight.com",
+   "domain": "hunlightcomics.com",
    "altDomains": [],
-   "broken": true,
+   "broken": false,
    "pageSize": 12,
    "config": {},
    "needsCustomLogic": false
@@ -4653,7 +4663,7 @@
    "nsfw": true,
    "contentType": "HENTAI",
    "engine": "madara",
-   "domain": "jiangzaitoon.top",
+   "domain": "jiangzaitoon.nl",
    "altDomains": [],
    "broken": false,
    "pageSize": 12,
@@ -4732,16 +4742,15 @@
    "lang": "tr",
    "nsfw": false,
    "engine": "madara",
-   "domain": "kedi.to",
+   "domain": "kedimanga.com",
    "altDomains": [],
-   "broken": true,
+   "broken": false,
    "pageSize": 12,
    "config": {
     "datePattern": "d MMMM yyyy",
     "tagPrefix": "tur/"
    },
-   "needsCustomLogic": false,
-   "brokenReason": "disabled by canonical source health patch"
+   "needsCustomLogic": false
   },
   {
    "id": "KENHUAV2SCANK",
@@ -4768,7 +4777,8 @@
    "broken": true,
    "pageSize": 12,
    "config": {},
-   "needsCustomLogic": false
+   "needsCustomLogic": false,
+   "brokenReason": "ParkLogic-parked/monetized redirect domain (openresty 'Redirecting...' shim POSTing to router.parklogic.com); not a live manga site. Confirmed 2026-10-26."
   },
   {
    "id": "KINGS_MANGA",
@@ -4833,7 +4843,7 @@
    "engine": "madara",
    "domain": "lectorknight.com",
    "altDomains": [],
-   "broken": false,
+   "broken": true,
    "pageSize": 12,
    "config": {
     "listUrl": "sr/",
@@ -4841,7 +4851,8 @@
    },
    "antiBot": "cloudflare",
    "cfWall": "A",
-   "needsCustomLogic": false
+   "needsCustomLogic": false,
+   "brokenReason": "SPA-recon 2026-10-26: domain dead/parked/repurposed (for-sale park, gambling/affiliate redirect, or gone) — not a manga site."
   },
   {
    "id": "KOINOBORISCAN",
@@ -4896,7 +4907,7 @@
    "domain": "retsu.org",
    "altDomains": [],
    "broken": true,
-   "brokenReason": "disabled by canonical source health patch",
+   "brokenReason": "ParkLogic-parked/monetized redirect domain (openresty 'Redirecting...' shim POSTing to router.parklogic.com); not a live manga site. Confirmed 2026-10-26.",
    "pageSize": 12,
    "config": {
     "tagPrefix": "genre/"
@@ -5145,14 +5156,15 @@
    "engine": "madara",
    "domain": "leryaoi.com",
    "altDomains": [],
-   "broken": false,
+   "broken": true,
    "pageSize": 10,
    "config": {
     "datePattern": "dd/MM/yyyy",
     "listUrl": "bl/",
     "tagPrefix": "genero/"
    },
-   "needsCustomLogic": false
+   "needsCustomLogic": false,
+   "brokenReason": "ParkLogic-parked/monetized redirect domain (openresty 'Redirecting...' shim POSTing to router.parklogic.com); not a live manga site. Confirmed 2026-10-26."
   },
   {
    "id": "LEVIATANSCANS",
@@ -5188,12 +5200,13 @@
    "engine": "madara",
    "domain": "lichmangas.com",
    "altDomains": [],
-   "broken": false,
+   "broken": true,
    "pageSize": 10,
    "config": {
     "datePattern": "dd/MM/yyyy"
    },
-   "needsCustomLogic": false
+   "needsCustomLogic": false,
+   "brokenReason": "ParkLogic-parked/monetized redirect domain (openresty 'Redirecting...' shim POSTing to router.parklogic.com); not a live manga site. Confirmed 2026-10-26."
   },
   {
    "id": "LICHSUBS",
@@ -5262,12 +5275,13 @@
    "lang": "tr",
    "nsfw": false,
    "engine": "madara",
-   "domain": "lilyumfansub.pro",
+   "domain": "lilyumfansub.com.tr",
    "altDomains": [],
-   "broken": false,
+   "broken": true,
    "pageSize": 16,
    "config": {},
-   "needsCustomLogic": false
+   "needsCustomLogic": false,
+   "brokenReason": "Google successor domain is a ParkLogic-parked/monetized redirect (openresty interstitial POSTing to router.parklogic.com), not a live manga site; reverted 2026-10-26."
   },
   {
    "id": "LIMBOSCAN",
@@ -5278,7 +5292,7 @@
    "domain": "limboscan.com.br",
    "altDomains": [],
    "broken": true,
-   "brokenReason": "disabled by canonical source health patch",
+   "brokenReason": "dead upstream, no verified successor (2026-07 recovery sweep)",
    "pageSize": 12,
    "config": {
     "tagPrefix": "obras-genre/",
@@ -5295,14 +5309,15 @@
    "engine": "madara",
    "domain": "limitedtimeproject.com",
    "altDomains": [],
-   "broken": false,
+   "broken": true,
    "pageSize": 10,
    "config": {
     "listUrl": "manhwa/",
     "tagPrefix": "manhwa-genero/",
     "datePattern": "dd/MM/yyyy"
    },
-   "needsCustomLogic": false
+   "needsCustomLogic": false,
+   "brokenReason": "ParkLogic-parked/monetized redirect domain (openresty 'Redirecting...' shim POSTing to router.parklogic.com); not a live manga site. Confirmed 2026-10-26."
   },
   {
    "id": "LINKSTARTSCAN",
@@ -5343,13 +5358,12 @@
    "engine": "madara",
    "domain": "lmtos.net",
    "altDomains": [],
-   "broken": true,
+   "broken": false,
    "pageSize": 12,
    "config": {
     "datePattern": "dd/MM"
    },
-   "needsCustomLogic": false,
-   "brokenReason": "disabled by canonical source health patch"
+   "needsCustomLogic": false
   },
   {
    "id": "LOLICONMOBI",
@@ -5410,7 +5424,8 @@
    "broken": true,
    "pageSize": 12,
    "config": {},
-   "needsCustomLogic": false
+   "needsCustomLogic": false,
+   "brokenReason": "ParkLogic-parked/monetized redirect domain (openresty 'Redirecting...' shim POSTing to router.parklogic.com); not a live manga site. Confirmed 2026-10-26."
   },
   {
    "id": "LUNASCANS",
@@ -5491,7 +5506,8 @@
    "broken": true,
    "pageSize": 10,
    "config": {},
-   "needsCustomLogic": false
+   "needsCustomLogic": false,
+   "brokenReason": "ParkLogic-parked/monetized redirect domain (openresty 'Redirecting...' shim POSTing to router.parklogic.com); not a live manga site. Confirmed 2026-10-26."
   },
   {
    "id": "MANGA18FX",
@@ -5557,9 +5573,9 @@
    "nsfw": true,
    "contentType": "HENTAI",
    "engine": "madara",
-   "domain": "manga18.xyz",
+   "domain": "manga18.me",
    "altDomains": [],
-   "broken": true,
+   "broken": false,
    "pageSize": 36,
    "config": {},
    "needsCustomLogic": false
@@ -5578,8 +5594,7 @@
    "config": {
     "withoutAjax": true
    },
-   "needsCustomLogic": false,
-   "brokenReason": "disabled by canonical source health patch"
+   "needsCustomLogic": false
   },
   {
    "id": "MANGA1ST",
@@ -5622,7 +5637,8 @@
    "broken": true,
    "pageSize": 12,
    "config": {},
-   "needsCustomLogic": false
+   "needsCustomLogic": false,
+   "brokenReason": "ParkLogic-parked/monetized redirect domain (openresty 'Redirecting...' shim POSTing to router.parklogic.com); not a live manga site. Confirmed 2026-10-26."
   },
   {
    "id": "MANGABEE",
@@ -5699,7 +5715,8 @@
    "broken": true,
    "pageSize": 10,
    "config": {},
-   "needsCustomLogic": false
+   "needsCustomLogic": false,
+   "brokenReason": "ParkLogic-parked/monetized redirect domain (openresty 'Redirecting...' shim POSTing to router.parklogic.com); not a live manga site. Confirmed 2026-10-26."
   },
   {
    "id": "MANGADASS",
@@ -5818,7 +5835,8 @@
     "tagPrefix": "genres/",
     "locale": "en"
    },
-   "needsCustomLogic": true
+   "needsCustomLogic": true,
+   "brokenReason": "ParkLogic-parked/monetized redirect domain (openresty 'Redirecting...' shim POSTing to router.parklogic.com); not a live manga site. Confirmed 2026-10-26."
   },
   {
    "id": "MANGAFORFREE",
@@ -5956,13 +5974,12 @@
    "lang": "en",
    "nsfw": false,
    "engine": "madara",
-   "domain": "mangakiss.org",
+   "domain": "mangakiss.vip",
    "altDomains": [],
-   "broken": true,
+   "broken": false,
    "pageSize": 10,
    "config": {},
-   "needsCustomLogic": false,
-   "brokenReason": "disabled by canonical source health patch"
+   "needsCustomLogic": false
   },
   {
    "id": "MANGALAND",
@@ -5973,12 +5990,13 @@
    "engine": "madara",
    "domain": "mangaland.net",
    "altDomains": [],
-   "broken": false,
+   "broken": true,
    "pageSize": 12,
    "config": {},
    "antiBot": "cloudflare",
    "cfWall": "A",
-   "needsCustomLogic": false
+   "needsCustomLogic": false,
+   "brokenReason": "SPA-recon 2026-10-26: domain dead/parked/repurposed (for-sale park, gambling/affiliate redirect, or gone) — not a manga site."
   },
   {
    "id": "MANGALC",
@@ -6037,7 +6055,8 @@
    "broken": true,
    "pageSize": 12,
    "config": {},
-   "needsCustomLogic": false
+   "needsCustomLogic": false,
+   "brokenReason": "ParkLogic-parked/monetized redirect domain (openresty 'Redirecting...' shim POSTing to router.parklogic.com); not a live manga site. Confirmed 2026-10-26."
   },
   {
    "id": "MANGALEVELING",
@@ -6047,7 +6066,7 @@
    "engine": "madara",
    "domain": "mangaleveling.com",
    "altDomains": [],
-   "broken": false,
+   "broken": true,
    "pageSize": 30,
    "config": {
     "postReq": true,
@@ -6055,7 +6074,8 @@
     "listUrl": "comics/",
     "datePattern": "MM/dd/yyyy"
    },
-   "needsCustomLogic": false
+   "needsCustomLogic": false,
+   "brokenReason": "SPA-recon 2026-10-26: domain dead/parked/repurposed (for-sale park, gambling/affiliate redirect, or gone) — not a manga site."
   },
   {
    "id": "MANGALINKNET",
@@ -6111,10 +6131,9 @@
    "lang": "ru",
    "nsfw": false,
    "engine": "madara",
-   "domain": "mangamammy.ru",
+   "domain": "p.mangamammy.com",
    "altDomains": [],
-   "broken": true,
-   "brokenReason": "dead upstream, no verified successor (2026-07 recovery sweep)",
+   "broken": false,
    "pageSize": 12,
    "config": {
     "datePattern": "dd.MM.yyyy",
@@ -6142,7 +6161,7 @@
    "lang": "es",
    "nsfw": false,
    "engine": "madara",
-   "domain": "scaninmortal.com",
+   "domain": "scan-inmortal.com",
    "altDomains": [],
    "broken": false,
    "pageSize": 12,
@@ -6200,7 +6219,8 @@
     "listUrl": "seri/",
     "tagPrefix": "tur/"
    },
-   "needsCustomLogic": false
+   "needsCustomLogic": false,
+   "brokenReason": "SPA-recon 2026-10-26: domain dead/parked/repurposed (for-sale park, gambling/affiliate redirect, or gone) — not a manga site."
   },
   {
    "id": "MANGAOKUSANA",
@@ -6215,7 +6235,8 @@
    "config": {
     "datePattern": "dd MMMM yyyy"
    },
-   "needsCustomLogic": false
+   "needsCustomLogic": false,
+   "brokenReason": "SPA-recon 2026-10-26: domain dead/parked/repurposed (for-sale park, gambling/affiliate redirect, or gone) — not a manga site."
   },
   {
    "id": "MANGAONELOVE",
@@ -6223,16 +6244,15 @@
    "lang": "ru",
    "nsfw": false,
    "engine": "madara",
-   "domain": "mangaonelove.site",
+   "domain": "mangaonelove.website",
    "altDomains": [],
-   "broken": true,
+   "broken": false,
    "pageSize": 10,
    "config": {
     "datePattern": "dd.MM.yyyy",
     "postReq": true
    },
-   "needsCustomLogic": false,
-   "brokenReason": "disabled by canonical source health patch"
+   "needsCustomLogic": false
   },
   {
    "id": "MANGAONLINETEAM",
@@ -6243,7 +6263,7 @@
    "domain": "mangaonlineteam.com",
    "altDomains": [],
    "broken": true,
-   "brokenReason": "disabled by canonical source health patch",
+   "brokenReason": "SPA-recon 2026-10-26: domain dead/parked/repurposed (for-sale park, gambling/affiliate redirect, or gone) — not a manga site.",
    "pageSize": 10,
    "config": {},
    "needsCustomLogic": false
@@ -6257,7 +6277,7 @@
    "domain": "mangaonline.blog",
    "altDomains": [],
    "broken": true,
-   "brokenReason": "dead upstream, no verified successor (2026-07 recovery sweep)",
+   "brokenReason": "ParkLogic-parked/monetized redirect domain (openresty 'Redirecting...' shim POSTing to router.parklogic.com); not a live manga site. Confirmed 2026-10-26.",
    "pageSize": 16,
    "config": {
     "datePattern": "dd 'de' MMMMM 'de' yyyy"
@@ -6316,9 +6336,9 @@
    "nsfw": true,
    "contentType": "HENTAI",
    "engine": "madara",
-   "domain": "mangaowlyaoi.com",
+   "domain": "mangaowl.io",
    "altDomains": [],
-   "broken": true,
+   "broken": false,
    "pageSize": 12,
    "config": {},
    "needsCustomLogic": false
@@ -6342,9 +6362,9 @@
    "lang": "en",
    "nsfw": false,
    "engine": "madara",
-   "domain": "mangapure.net",
+   "domain": "mangapure.com",
    "altDomains": [],
-   "broken": true,
+   "broken": false,
    "pageSize": 12,
    "config": {
     "tagPrefix": "mangas/",
@@ -6414,12 +6434,13 @@
    "engine": "madara",
    "domain": "mangarockteam.com",
    "altDomains": [],
-   "broken": false,
+   "broken": true,
    "pageSize": 12,
    "config": {
     "datePattern": "MMMM dd, yyyy"
    },
-   "needsCustomLogic": false
+   "needsCustomLogic": false,
+   "brokenReason": "ParkLogic-parked/monetized redirect domain (openresty 'Redirecting...' shim POSTing to router.parklogic.com); not a live manga site. Confirmed 2026-10-26."
   },
   {
    "id": "MANGAROCKTEAM",
@@ -6429,10 +6450,11 @@
    "engine": "madara",
    "domain": "mangarockteam.com",
    "altDomains": [],
-   "broken": false,
+   "broken": true,
    "pageSize": 12,
    "config": {},
-   "needsCustomLogic": false
+   "needsCustomLogic": false,
+   "brokenReason": "ParkLogic-parked/monetized redirect domain (openresty 'Redirecting...' shim POSTing to router.parklogic.com); not a live manga site. Confirmed 2026-10-26."
   },
   {
    "id": "MANGAROLLS",
@@ -6456,7 +6478,7 @@
    "domain": "mangarose.net",
    "altDomains": [],
    "broken": true,
-   "brokenReason": "disabled by canonical source health patch",
+   "brokenReason": "ParkLogic-parked/monetized redirect domain (openresty 'Redirecting...' shim POSTing to router.parklogic.com); not a live manga site. Confirmed 2026-10-26.",
    "pageSize": 20,
    "config": {},
    "needsCustomLogic": false
@@ -6474,7 +6496,8 @@
    "config": {
     "datePattern": "MMMM dd, yyyy"
    },
-   "needsCustomLogic": false
+   "needsCustomLogic": false,
+   "brokenReason": "ParkLogic-parked/monetized redirect domain (openresty 'Redirecting...' shim POSTing to router.parklogic.com); not a live manga site. Confirmed 2026-10-26."
   },
   {
    "id": "MANGARUBY",
@@ -6510,9 +6533,9 @@
    "nsfw": true,
    "contentType": "HENTAI",
    "engine": "madara",
-   "domain": "mangaryu.com",
+   "domain": "mangaryu.org",
    "altDomains": [],
-   "broken": true,
+   "broken": false,
    "pageSize": 10,
    "config": {},
    "needsCustomLogic": false
@@ -6592,9 +6615,9 @@
    "lang": "fr",
    "nsfw": false,
    "engine": "madara",
-   "domain": "crunchyscan.fr",
+   "domain": "crunchyscan.st",
    "altDomains": [],
-   "broken": true,
+   "broken": false,
    "pageSize": 12,
    "config": {},
    "antiBot": "cloudflare",
@@ -6608,13 +6631,14 @@
    "engine": "madara",
    "domain": "manga-spark.net",
    "altDomains": [],
-   "broken": false,
+   "broken": true,
    "pageSize": 10,
    "config": {
     "postReq": true,
     "datePattern": "d MMMM، yyyy"
    },
-   "needsCustomLogic": false
+   "needsCustomLogic": false,
+   "brokenReason": "SPA-recon 2026-10-26: domain dead/parked/repurposed (for-sale park, gambling/affiliate redirect, or gone) — not a manga site."
   },
   {
    "id": "MANGASTARZ",
@@ -6659,7 +6683,8 @@
    "config": {
     "tagPrefix": "manhua-genre/"
    },
-   "needsCustomLogic": false
+   "needsCustomLogic": false,
+   "brokenReason": "ParkLogic-parked/monetized redirect domain (openresty 'Redirecting...' shim POSTing to router.parklogic.com); not a live manga site. Confirmed 2026-10-26."
   },
   {
    "id": "MANGATILKISI",
@@ -6699,17 +6724,16 @@
    "nsfw": true,
    "contentType": "HENTAI",
    "engine": "madara",
-   "domain": "mangatop.site",
+   "domain": "mangatop.org",
    "altDomains": [],
-   "broken": true,
+   "broken": false,
    "pageSize": 12,
    "config": {
     "datePattern": "d MMMM yyyy",
     "stylePage": "",
     "locale": "en"
    },
-   "needsCustomLogic": false,
-   "brokenReason": "disabled by canonical source health patch"
+   "needsCustomLogic": false
   },
   {
    "id": "MANGATR",
@@ -6720,7 +6744,7 @@
    "domain": "mangatr.app",
    "altDomains": [],
    "broken": true,
-   "brokenReason": "disabled by canonical source health patch",
+   "brokenReason": "ParkLogic-parked/monetized redirect domain (openresty 'Redirecting...' shim POSTing to router.parklogic.com); not a live manga site. Confirmed 2026-10-26.",
    "pageSize": 12,
    "config": {
     "tagPrefix": "tur/"
@@ -6736,7 +6760,7 @@
    "domain": "mangaempress.com",
    "altDomains": [],
    "broken": true,
-   "brokenReason": "dead upstream, no verified successor (2026-07 recovery sweep)",
+   "brokenReason": "SPA-recon 2026-10-26: domain dead/parked/repurposed (for-sale park, gambling/affiliate redirect, or gone) — not a manga site.",
    "pageSize": 12,
    "config": {},
    "needsCustomLogic": false
@@ -6747,10 +6771,9 @@
    "lang": "en",
    "nsfw": false,
    "engine": "madara",
-   "domain": "mangatx.gg",
+   "domain": "mangatx.cc",
    "altDomains": [],
-   "broken": true,
-   "brokenReason": "disabled by canonical source health patch",
+   "broken": false,
    "pageSize": 12,
    "config": {},
    "needsCustomLogic": false
@@ -6851,7 +6874,7 @@
    "nsfw": true,
    "contentType": "HENTAI",
    "engine": "madara",
-   "domain": "mangagojo18.com",
+   "domain": "mangagojo.com",
    "altDomains": [],
    "broken": false,
    "pageSize": 24,
@@ -6972,7 +6995,7 @@
    "domain": "mangaonlineteam.com",
    "altDomains": [],
    "broken": true,
-   "brokenReason": "disabled by canonical source health patch",
+   "brokenReason": "SPA-recon 2026-10-26: domain dead/parked/repurposed (for-sale park, gambling/affiliate redirect, or gone) — not a manga site.",
    "pageSize": 10,
    "config": {},
    "needsCustomLogic": false
@@ -7075,7 +7098,7 @@
     "postReq": true
    },
    "needsCustomLogic": false,
-   "brokenReason": "disabled by canonical source health patch"
+   "brokenReason": "ParkLogic-parked/monetized redirect domain (openresty 'Redirecting...' shim POSTing to router.parklogic.com); not a live manga site. Confirmed 2026-10-26."
   },
   {
    "id": "MANHUAFAST",
@@ -7223,10 +7246,11 @@
    "engine": "madara",
    "domain": "manhuazone.org",
    "altDomains": [],
-   "broken": false,
+   "broken": true,
    "pageSize": 12,
    "config": {},
-   "needsCustomLogic": false
+   "needsCustomLogic": false,
+   "brokenReason": "ParkLogic-parked/monetized redirect domain (openresty 'Redirecting...' shim POSTing to router.parklogic.com); not a live manga site. Confirmed 2026-10-26."
   },
   {
    "id": "MANHUAZONGHE",
@@ -7253,9 +7277,9 @@
    "nsfw": true,
    "contentType": "HENTAI",
    "engine": "madara",
-   "domain": "manhwa18.app",
+   "domain": "manhwa18.xyz",
    "altDomains": [],
-   "broken": true,
+   "broken": false,
    "pageSize": 12,
    "config": {
     "postReq": true
@@ -7296,7 +7320,7 @@
    "nsfw": true,
    "contentType": "HENTAI",
    "engine": "madara",
-   "domain": "manhwa18.org",
+   "domain": "manhwa18.xyz",
    "altDomains": [],
    "broken": false,
    "pageSize": 12,
@@ -7443,7 +7467,7 @@
    "nsfw": true,
    "contentType": "HENTAI",
    "engine": "madara",
-   "domain": "manhwahub.net",
+   "domain": "manhwahub.to",
    "altDomains": [],
    "broken": false,
    "pageSize": 40,
@@ -7673,9 +7697,9 @@
    "lang": "es",
    "nsfw": false,
    "engine": "madara",
-   "domain": "mantrazscan.org",
+   "domain": "mantrazscan.co",
    "altDomains": [],
-   "broken": true,
+   "broken": false,
    "pageSize": 12,
    "config": {
     "datePattern": "dd/MM/yyyy",
@@ -7683,8 +7707,7 @@
    },
    "antiBot": "cloudflare",
    "cfWall": "B",
-   "needsCustomLogic": false,
-   "brokenReason": "domain does not resolve"
+   "needsCustomLogic": false
   },
   {
    "id": "MANWE",
@@ -7723,7 +7746,7 @@
    "nsfw": true,
    "contentType": "HENTAI",
    "engine": "madara",
-   "domain": "manytoon.org",
+   "domain": "manytoon.pro",
    "altDomains": [],
    "broken": false,
    "pageSize": 20,
@@ -7760,9 +7783,9 @@
    "nsfw": true,
    "contentType": "HENTAI",
    "engine": "madara",
-   "domain": "manytoon.club",
+   "domain": "manytoon.pro",
    "altDomains": [],
-   "broken": true,
+   "broken": false,
    "pageSize": 12,
    "config": {
     "postReq": true,
@@ -7770,8 +7793,7 @@
     "tagPrefix": "manhwa-raw-genre/",
     "locale": "en"
    },
-   "needsCustomLogic": false,
-   "brokenReason": "domain does not resolve"
+   "needsCustomLogic": false
   },
   {
    "id": "MARMOTA",
@@ -7838,7 +7860,7 @@
    "domain": "mi2manga.lat",
    "altDomains": [],
    "broken": true,
-   "brokenReason": "dead upstream, no verified successor (2026-07 recovery sweep)",
+   "brokenReason": "SPA-recon 2026-10-26: domain dead/parked/repurposed (for-sale park, gambling/affiliate redirect, or gone) — not a manga site.",
    "pageSize": 10,
    "config": {},
    "needsCustomLogic": false
@@ -7927,9 +7949,9 @@
    "lang": "en",
    "nsfw": false,
    "engine": "madara",
-   "domain": "mm-scans.org",
+   "domain": "meowmeowscanics.com",
    "altDomains": [],
-   "broken": true,
+   "broken": false,
    "pageSize": 12,
    "config": {
     "withoutAjax": true,
@@ -8026,14 +8048,15 @@
    "engine": "madara",
    "domain": "mrbenne.com",
    "altDomains": [],
-   "broken": false,
+   "broken": true,
    "pageSize": 10,
    "config": {
     "datePattern": "dd/MM/yyyy"
    },
    "antiBot": "cloudflare",
    "cfWall": "A",
-   "needsCustomLogic": true
+   "needsCustomLogic": true,
+   "brokenReason": "SPA-recon 2026-10-26: domain dead/parked/repurposed (for-sale park, gambling/affiliate redirect, or gone) — not a manga site."
   },
   {
    "id": "MSYPUBLISHER",
@@ -8110,7 +8133,7 @@
    "engine": "madara",
    "domain": "inkreads.com",
    "altDomains": [],
-   "broken": true,
+   "broken": false,
    "pageSize": 100,
    "config": {
     "postReq": true,
@@ -8118,8 +8141,7 @@
    },
    "antiBot": "cloudflare",
    "cfWall": "B",
-   "needsCustomLogic": false,
-   "brokenReason": "disabled by canonical source health patch"
+   "needsCustomLogic": false
   },
   {
    "id": "NABISCANS",
@@ -8127,15 +8149,14 @@
    "lang": "tr",
    "nsfw": false,
    "engine": "madara",
-   "domain": "nabiscans.com",
+   "domain": "nabimanga.com",
    "altDomains": [],
-   "broken": true,
+   "broken": false,
    "pageSize": 12,
    "config": {
     "datePattern": "d MMMM yyyy"
    },
-   "needsCustomLogic": false,
-   "brokenReason": "disabled by canonical source health patch"
+   "needsCustomLogic": false
   },
   {
    "id": "NEATMANGA",
@@ -8143,10 +8164,9 @@
    "lang": "en",
    "nsfw": false,
    "engine": "madara",
-   "domain": "neatmangas.com",
+   "domain": "neatmanga.com",
    "altDomains": [],
-   "broken": true,
-   "brokenReason": "dead upstream, no verified successor (2026-07 recovery sweep)",
+   "broken": false,
    "pageSize": 20,
    "config": {
     "datePattern": "dd MMMM yyyy"
@@ -8160,9 +8180,9 @@
    "nsfw": true,
    "contentType": "HENTAI",
    "engine": "madara",
-   "domain": "www.superdoujin.org",
+   "domain": "nekopost.net",
    "altDomains": [],
-   "broken": true,
+   "broken": false,
    "pageSize": 12,
    "config": {
     "postReq": true,
@@ -8185,7 +8205,8 @@
     "datePattern": "dd/MM/yyyy"
    },
    "antiBot": "cloudflare",
-   "needsCustomLogic": true
+   "needsCustomLogic": true,
+   "brokenReason": "SPA-recon 2026-10-26: domain dead/parked/repurposed (for-sale park, gambling/affiliate redirect, or gone) — not a manga site."
   },
   {
    "id": "NEROXUS",
@@ -8231,7 +8252,8 @@
    "config": {
     "postReq": true
    },
-   "needsCustomLogic": false
+   "needsCustomLogic": false,
+   "brokenReason": "SPA-recon 2026-10-26: domain dead/parked/repurposed (for-sale park, gambling/affiliate redirect, or gone) — not a manga site."
   },
   {
    "id": "NIJITRANSLATIONS",
@@ -8273,7 +8295,7 @@
    "domain": "nirvanascan.com",
    "altDomains": [],
    "broken": true,
-   "brokenReason": "disabled by canonical source health patch",
+   "brokenReason": "SPA-recon 2026-10-26: domain dead/parked/repurposed (for-sale park, gambling/affiliate redirect, or gone) — not a manga site.",
    "pageSize": 12,
    "config": {},
    "needsCustomLogic": false
@@ -8292,7 +8314,7 @@
    "antiBot": "cloudflare",
    "cfWall": "A",
    "needsCustomLogic": false,
-   "brokenReason": "domain does not resolve"
+   "brokenReason": "ParkLogic-parked/monetized redirect domain (openresty 'Redirecting...' shim POSTing to router.parklogic.com); not a live manga site. Confirmed 2026-10-26."
   },
   {
    "id": "NIVERAFANSUB",
@@ -8318,12 +8340,13 @@
    "engine": "madara",
    "domain": "nobledicion.yoveo.xyz",
    "altDomains": [],
-   "broken": false,
+   "broken": true,
    "pageSize": 12,
    "config": {},
    "antiBot": "cloudflare",
    "cfWall": "A",
-   "needsCustomLogic": false
+   "needsCustomLogic": false,
+   "brokenReason": "SPA-recon 2026-10-26: domain dead/parked/repurposed (for-sale park, gambling/affiliate redirect, or gone) — not a manga site."
   },
   {
    "id": "NOCSUMMER",
@@ -8403,7 +8426,7 @@
    "domain": "novelmic.com",
    "altDomains": [],
    "broken": true,
-   "brokenReason": "disabled by canonical source health patch",
+   "brokenReason": "ParkLogic-parked/monetized redirect domain (openresty 'Redirecting...' shim POSTing to router.parklogic.com); not a live manga site. Confirmed 2026-10-26.",
    "pageSize": 20,
    "config": {
     "postReq": true
@@ -8424,7 +8447,7 @@
     "datePattern": "d MMMM، yyyy"
    },
    "needsCustomLogic": false,
-   "brokenReason": "disabled by canonical source health patch"
+   "brokenReason": "Google successor domain is a ParkLogic-parked/monetized redirect (openresty interstitial POSTing to router.parklogic.com), not a live manga site; reverted 2026-10-26."
   },
   {
    "id": "NVMANGA",
@@ -8452,14 +8475,15 @@
    "engine": "madara",
    "domain": "olaoe.cyou",
    "altDomains": [],
-   "broken": false,
+   "broken": true,
    "pageSize": 12,
    "config": {
     "datePattern": "dd-MM-yyyy",
     "tagPrefix": "/شوجو",
     "listUrl": "works/"
    },
-   "needsCustomLogic": false
+   "needsCustomLogic": false,
+   "brokenReason": "ParkLogic-parked/monetized redirect domain (openresty 'Redirecting...' shim POSTing to router.parklogic.com); not a live manga site. Confirmed 2026-10-26."
   },
   {
    "id": "ONLYMANHWA",
@@ -8475,7 +8499,8 @@
     "listUrl": "manhwa/",
     "datePattern": "d 'de' MMMM 'de' yyyy"
    },
-   "needsCustomLogic": false
+   "needsCustomLogic": false,
+   "brokenReason": "ParkLogic-parked/monetized redirect domain (openresty 'Redirecting...' shim POSTing to router.parklogic.com); not a live manga site. Confirmed 2026-10-26."
   },
   {
    "id": "OPIATOON",
@@ -8483,10 +8508,9 @@
    "lang": "tr",
    "nsfw": false,
    "engine": "madara",
-   "domain": "opiatoon.art",
+   "domain": "opiatoon.org",
    "altDomains": [],
-   "broken": true,
-   "brokenReason": "dead upstream, no verified successor (2026-07 recovery sweep)",
+   "broken": false,
    "pageSize": 20,
    "config": {
     "datePattern": "d MMMM"
@@ -8548,14 +8572,15 @@
    "engine": "madara",
    "domain": "passamaoscan.com",
    "altDomains": [],
-   "broken": false,
+   "broken": true,
    "pageSize": 12,
    "config": {
     "datePattern": "dd/MM/yyyy"
    },
    "antiBot": "cloudflare",
    "cfWall": "B",
-   "needsCustomLogic": false
+   "needsCustomLogic": false,
+   "brokenReason": "SPA-recon 2026-10-26: domain dead/parked/repurposed (for-sale park, gambling/affiliate redirect, or gone) — not a manga site."
   },
   {
    "id": "PAWMANGA",
@@ -8636,7 +8661,7 @@
    "domain": "piedpiperfansub.me",
    "altDomains": [],
    "broken": true,
-   "brokenReason": "disabled by canonical source health patch",
+   "brokenReason": "SPA-recon 2026-10-26: domain dead/parked/repurposed (for-sale park, gambling/affiliate redirect, or gone) — not a manga site.",
    "pageSize": 18,
    "config": {
     "datePattern": "d MMMM yyyy"
@@ -8652,12 +8677,13 @@
    "engine": "madara",
    "domain": "piedpiperfansubyy.me",
    "altDomains": [],
-   "broken": false,
+   "broken": true,
    "pageSize": 18,
    "config": {
     "datePattern": "d MMMM yyyy"
    },
-   "needsCustomLogic": false
+   "needsCustomLogic": false,
+   "brokenReason": "SPA-recon 2026-10-26: domain dead/parked/repurposed (for-sale park, gambling/affiliate redirect, or gone) — not a manga site."
   },
   {
    "id": "PINKTEACOMIC",
@@ -8729,7 +8755,7 @@
    "lang": "id",
    "nsfw": false,
    "engine": "madara",
-   "domain": "pojokmanga.info",
+   "domain": "pojokmanga.com",
    "altDomains": [],
    "broken": false,
    "pageSize": 12,
@@ -8820,7 +8846,7 @@
     "datePattern": "dd/MM/yyyy"
    },
    "needsCustomLogic": false,
-   "brokenReason": "disabled by canonical source health patch"
+   "brokenReason": "SPA-recon 2026-10-26: domain dead/parked/repurposed (for-sale park, gambling/affiliate redirect, or gone) — not a manga site."
   },
   {
    "id": "PSUNICORN",
@@ -8844,10 +8870,9 @@
    "nsfw": true,
    "contentType": "HENTAI",
    "engine": "madara",
-   "domain": "pussy.sussytoons.com",
+   "domain": "sussytoons.wtf",
    "altDomains": [],
-   "broken": true,
-   "brokenReason": "disabled by canonical source health patch",
+   "broken": false,
    "pageSize": 12,
    "config": {},
    "needsCustomLogic": false
@@ -8879,9 +8904,9 @@
    "lang": "es",
    "nsfw": false,
    "engine": "madara",
-   "domain": "ragnarokscan.com",
+   "domain": "ragnarokscanlation.org",
    "altDomains": [],
-   "broken": true,
+   "broken": false,
    "pageSize": 12,
    "config": {
     "stylePage": "",
@@ -9001,15 +9026,14 @@
    "lang": "ja",
    "nsfw": false,
    "engine": "madara",
-   "domain": "rawxz.ac",
+   "domain": "rawxz.kim",
    "altDomains": [],
-   "broken": true,
+   "broken": false,
    "pageSize": 12,
    "config": {
     "listUrl": "jp-manga/"
    },
-   "needsCustomLogic": false,
-   "brokenReason": "disabled by canonical source health patch"
+   "needsCustomLogic": false
   },
   {
    "id": "READERGEN",
@@ -9033,13 +9057,12 @@
    "engine": "madara",
    "domain": "evilflowers.com",
    "altDomains": [],
-   "broken": true,
+   "broken": false,
    "pageSize": 10,
    "config": {
     "listUrl": "project/"
    },
-   "needsCustomLogic": false,
-   "brokenReason": "disabled by canonical source health patch"
+   "needsCustomLogic": false
   },
   {
    "id": "READFREECOMICS",
@@ -9366,17 +9389,16 @@
    "lang": "vi",
    "nsfw": false,
    "engine": "madara",
-   "domain": "phetruyen.com",
+   "domain": "phetruyen.net",
    "altDomains": [],
-   "broken": true,
+   "broken": false,
    "pageSize": 40,
    "config": {
     "tagPrefix": "genre/",
     "withoutAjax": true,
     "listUrl": "public/genre/manga/"
    },
-   "needsCustomLogic": true,
-   "brokenReason": "disabled by canonical source health patch"
+   "needsCustomLogic": true
   },
   {
    "id": "SCAMBERTRASLATOR",
@@ -9510,14 +9532,15 @@
    "engine": "madara",
    "domain": "shibamanga.com",
    "altDomains": [],
-   "broken": false,
+   "broken": true,
    "pageSize": 12,
    "config": {
     "datePattern": "MM/dd/yyyy"
    },
    "antiBot": "cloudflare",
    "cfWall": "B",
-   "needsCustomLogic": true
+   "needsCustomLogic": true,
+   "brokenReason": "SPA-recon 2026-10-26: domain dead/parked/repurposed (for-sale park, gambling/affiliate redirect, or gone) — not a manga site."
   },
   {
    "id": "SHOOTINGSTARSCANS",
@@ -9541,9 +9564,9 @@
    "lang": "pt",
    "nsfw": false,
    "engine": "madara",
-   "domain": "sinensis.leitorweb.com",
+   "domain": "sinensisscans.com",
    "altDomains": [],
-   "broken": true,
+   "broken": false,
    "pageSize": 12,
    "config": {
     "datePattern": "dd/MM/yyyy"
@@ -9668,10 +9691,11 @@
    "engine": "madara",
    "domain": "summanga.com",
    "altDomains": [],
-   "broken": false,
+   "broken": true,
    "pageSize": 12,
    "config": {},
-   "needsCustomLogic": false
+   "needsCustomLogic": false,
+   "brokenReason": "ParkLogic-parked/monetized redirect domain (openresty 'Redirecting...' shim POSTing to router.parklogic.com); not a live manga site. Confirmed 2026-10-26."
   },
   {
    "id": "SWEETSCAN",
@@ -9714,7 +9738,7 @@
    "domain": "tatakaescan.com",
    "altDomains": [],
    "broken": true,
-   "brokenReason": "disabled by canonical source health patch",
+   "brokenReason": "SPA-recon 2026-10-26: domain dead/parked/repurposed (for-sale park, gambling/affiliate redirect, or gone) — not a manga site.",
    "pageSize": 10,
    "config": {
     "datePattern": "dd 'de' MMMMM 'de' yyyy"
@@ -9846,7 +9870,7 @@
     "datePattern": "dd/MM/yyyy"
    },
    "needsCustomLogic": false,
-   "brokenReason": "disabled by canonical source health patch"
+   "brokenReason": "ParkLogic-parked/monetized redirect domain (openresty 'Redirecting...' shim POSTing to router.parklogic.com); not a live manga site. Confirmed 2026-10-26."
   },
   {
    "id": "TITANMANGA",
@@ -9882,7 +9906,7 @@
     }
    },
    "needsCustomLogic": true,
-   "brokenReason": "disabled by canonical source health patch"
+   "brokenReason": "SPA-recon 2026-10-26: domain dead/parked/repurposed (for-sale park, gambling/affiliate redirect, or gone) — not a manga site."
   },
   {
    "id": "TONIZUTOON",
@@ -10037,7 +10061,7 @@
    "domain": "topreadmanhwa.com",
    "altDomains": [],
    "broken": true,
-   "brokenReason": "dead upstream, no verified successor (2026-07 recovery sweep)",
+   "brokenReason": "SPA-recon 2026-10-26: domain dead/parked/repurposed (for-sale park, gambling/affiliate redirect, or gone) — not a manga site.",
    "pageSize": 12,
    "config": {
     "datePattern": "MM/dd/yyyy"
@@ -10088,7 +10112,8 @@
    "config": {
     "datePattern": "MM/dd/yyyy"
    },
-   "needsCustomLogic": false
+   "needsCustomLogic": false,
+   "brokenReason": "ParkLogic-parked/monetized redirect domain (openresty 'Redirecting...' shim POSTing to router.parklogic.com); not a live manga site. Confirmed 2026-10-26."
   },
   {
    "id": "TRITINIA",
@@ -10177,12 +10202,13 @@
    "engine": "madara",
    "domain": "valkyriescan.com",
    "altDomains": [],
-   "broken": false,
+   "broken": true,
    "pageSize": 10,
    "config": {
     "datePattern": "dd/MM/yyyy"
    },
-   "needsCustomLogic": false
+   "needsCustomLogic": false,
+   "brokenReason": "ParkLogic-parked/monetized redirect domain (openresty 'Redirecting...' shim POSTing to router.parklogic.com); not a live manga site. Confirmed 2026-10-26."
   },
   {
    "id": "VERMANHWA",
@@ -10389,12 +10415,13 @@
    "engine": "madara",
    "domain": "wicked-witch-scan.com",
    "altDomains": [],
-   "broken": false,
+   "broken": true,
    "pageSize": 10,
    "config": {
     "postReq": true
    },
-   "needsCustomLogic": false
+   "needsCustomLogic": false,
+   "brokenReason": "SPA-recon 2026-10-26: domain dead/parked/repurposed (for-sale park, gambling/affiliate redirect, or gone) — not a manga site."
   },
   {
    "id": "WINTERSCAN",
@@ -10420,12 +10447,13 @@
    "engine": "madara",
    "domain": "wonderlandscan.com",
    "altDomains": [],
-   "broken": false,
+   "broken": true,
    "pageSize": 12,
    "config": {
     "datePattern": "dd/MM/yyyy"
    },
-   "needsCustomLogic": false
+   "needsCustomLogic": false,
+   "brokenReason": "ParkLogic-parked/monetized redirect domain (openresty 'Redirecting...' shim POSTing to router.parklogic.com); not a live manga site. Confirmed 2026-10-26."
   },
   {
    "id": "WOOPREAD",
@@ -10490,12 +10518,13 @@
    "engine": "madara",
    "domain": "xsscan.xyz",
    "altDomains": [],
-   "broken": false,
+   "broken": true,
    "pageSize": 12,
    "config": {
     "datePattern": "dd/MM/yyyy"
    },
-   "needsCustomLogic": false
+   "needsCustomLogic": false,
+   "brokenReason": "SPA-recon 2026-10-26: domain dead/parked/repurposed (for-sale park, gambling/affiliate redirect, or gone) — not a manga site."
   },
   {
    "id": "YAKSHACOMICS",
@@ -10522,12 +10551,13 @@
    "engine": "madara",
    "domain": "trisalyanp.com",
    "altDomains": [],
-   "broken": false,
+   "broken": true,
    "pageSize": 12,
    "config": {
     "datePattern": "d 'de' MMMM 'de' yyyy"
    },
-   "needsCustomLogic": false
+   "needsCustomLogic": false,
+   "brokenReason": "ParkLogic-parked/monetized redirect domain (openresty 'Redirecting...' shim POSTing to router.parklogic.com); not a live manga site. Confirmed 2026-10-26."
   },
   {
    "id": "YAOIBAR",
@@ -10838,7 +10868,7 @@
    "domain": "zinchangmanga.net",
    "altDomains": [],
    "broken": true,
-   "brokenReason": "dead upstream, no verified successor (2026-07 recovery sweep)",
+   "brokenReason": "ParkLogic-parked/monetized redirect domain (openresty 'Redirecting...' shim POSTing to router.parklogic.com); not a live manga site. Confirmed 2026-10-26.",
    "pageSize": 10,
    "config": {},
    "needsCustomLogic": false
@@ -10852,7 +10882,7 @@
    "domain": "zinchangmanga.net",
    "altDomains": [],
    "broken": true,
-   "brokenReason": "disabled by canonical source health patch",
+   "brokenReason": "ParkLogic-parked/monetized redirect domain (openresty 'Redirecting...' shim POSTing to router.parklogic.com); not a live manga site. Confirmed 2026-10-26.",
    "pageSize": 10,
    "config": {},
    "needsCustomLogic": false
@@ -10951,21 +10981,6 @@
    "needsCustomLogic": false
   },
   {
-   "id": "MANGABUDDY",
-   "name": "MangaBuddy",
-   "lang": "en",
-   "nsfw": false,
-   "contentType": "MANGA",
-   "engine": "madtheme",
-   "domain": "mangabuddy.com",
-   "altDomains": [],
-   "broken": true,
-   "pageSize": 48,
-   "config": {},
-   "antiBot": "cloudflare",
-   "needsCustomLogic": false
-  },
-  {
    "id": "MANGACUTE",
    "name": "MangaCute",
    "lang": "en",
@@ -11032,7 +11047,8 @@
    "pageSize": 48,
    "config": {},
    "antiBot": "cloudflare",
-   "needsCustomLogic": false
+   "needsCustomLogic": false,
+   "brokenReason": "ParkLogic-parked/monetized redirect domain (openresty 'Redirecting...' shim POSTing to router.parklogic.com); not a live manga site. Confirmed 2026-10-26."
   },
   {
    "id": "MANGAXYZ",
@@ -11148,7 +11164,7 @@
    "engine": "manga18",
    "domain": "comic1000.com",
    "broken": true,
-   "brokenReason": "disabled by canonical source health patch",
+   "brokenReason": "ParkLogic-parked/monetized redirect domain (openresty 'Redirecting...' shim POSTing to router.parklogic.com); not a live manga site. Confirmed 2026-10-26.",
    "pageSize": 20,
    "config": {},
    "needsCustomLogic": false
@@ -11406,7 +11422,8 @@
     }
    },
    "antiBot": "cloudflare",
-   "needsCustomLogic": true
+   "needsCustomLogic": true,
+   "brokenReason": "SPA-recon 2026-10-26: domain dead/parked/repurposed (for-sale park, gambling/affiliate redirect, or gone) — not a manga site."
   },
   {
    "id": "mangakakalot",
@@ -11457,7 +11474,7 @@
    "nsfw": false,
    "contentType": "MANGA",
    "engine": "mangabox",
-   "domain": "www.natomanga.com",
+   "domain": "manganato.gg",
    "broken": false,
    "pageSize": 24,
    "config": {
@@ -11482,6 +11499,22 @@
    "config": {
     "otherDomain": "chapmanganelo.com"
    },
+   "needsCustomLogic": false
+  },
+  {
+   "id": "MANGABUDDY",
+   "name": "MangaBuddy",
+   "lang": "en",
+   "nsfw": false,
+   "contentType": "MANGA",
+   "engine": "mangabuddy",
+   "domain": "mangabuddy1.co.uk",
+   "altDomains": [
+    "mangabuddy.com"
+   ],
+   "broken": false,
+   "pageSize": 20,
+   "config": {},
    "needsCustomLogic": false
   },
   {
@@ -11800,6 +11833,30 @@
    }
   },
   {
+   "id": "LEGIONSCANS",
+   "name": "CerberusSeries",
+   "lang": "es",
+   "nsfw": false,
+   "contentType": "MANGA",
+   "engine": "mangareader",
+   "domain": "legionscans.com",
+   "broken": false,
+   "pageSize": 20,
+   "config": {
+    "listUrl": "/wp/manga",
+    "pageSize": 20,
+    "listPage": {
+     "search": {
+      "mode": "PATH_PAGE",
+      "path": "/wp",
+      "param": "s"
+     }
+    }
+   },
+   "antiBot": "cloudflare",
+   "needsCustomLogic": false
+  },
+  {
    "id": "adonisfansub",
    "name": "AdonisFansub",
    "lang": "tr",
@@ -11824,7 +11881,7 @@
    "engine": "mangareader",
    "domain": "adumanga.com",
    "broken": true,
-   "brokenReason": "dead upstream, no verified successor (2026-07 recovery sweep)",
+   "brokenReason": "SPA-recon 2026-10-26: domain dead/parked/repurposed (for-sale park, gambling/affiliate redirect, or gone) — not a manga site.",
    "pageSize": 20,
    "config": {
     "pageSize": 20,
@@ -11833,25 +11890,6 @@
     "capabilities": {
      "tagsExclusion": false
     }
-   },
-   "needsCustomLogic": false
-  },
-  {
-   "id": "afroditscans",
-   "name": "AfroditScans",
-   "lang": "tr",
-   "engine": "mangareader",
-   "domain": "afroditscans.com",
-   "broken": true,
-   "pageSize": 20,
-   "config": {
-    "pageSize": 20,
-    "searchPageSize": 10,
-    "datePattern": "MMM d, yyyy",
-    "capabilities": {
-     "tagsExclusion": false
-    },
-    "netshield": true
    },
    "needsCustomLogic": false
   },
@@ -11921,7 +11959,8 @@
      "tagsExclusion": false
     }
    },
-   "needsCustomLogic": false
+   "needsCustomLogic": false,
+   "brokenReason": "SPA-recon 2026-10-26: domain dead/parked/repurposed (for-sale park, gambling/affiliate redirect, or gone) — not a manga site."
   },
   {
    "id": "apkomik",
@@ -12029,7 +12068,8 @@
      "tagsExclusion": false
     }
    },
-   "needsCustomLogic": false
+   "needsCustomLogic": false,
+   "brokenReason": "ParkLogic-parked/monetized redirect domain (openresty 'Redirecting...' shim POSTing to router.parklogic.com); not a live manga site. Confirmed 2026-10-26."
   },
   {
    "id": "asemifansub",
@@ -12038,7 +12078,7 @@
    "engine": "mangareader",
    "domain": "asemifansub.com",
    "broken": true,
-   "brokenReason": "dead upstream, no verified successor (2026-07 recovery sweep)",
+   "brokenReason": "SPA-recon 2026-10-26: domain dead/parked/repurposed (for-sale park, gambling/affiliate redirect, or gone) — not a manga site.",
    "pageSize": 20,
    "config": {
     "pageSize": 20,
@@ -12052,7 +12092,7 @@
    "lang": "es",
    "engine": "mangareader",
    "domain": "asialotuss.com",
-   "broken": true,
+   "broken": false,
    "pageSize": 20,
    "config": {
     "pageSize": 20,
@@ -12060,8 +12100,7 @@
    },
    "antiBot": "cloudflare",
    "cfWall": "A",
-   "needsCustomLogic": false,
-   "brokenReason": "upstream image delivery requires payment and current chapters return no usable pages"
+   "needsCustomLogic": false
   },
   {
    "id": "astrascans",
@@ -12203,7 +12242,8 @@
     "searchPageSize": 20,
     "datePattern": "MMM d, yyyy"
    },
-   "needsCustomLogic": false
+   "needsCustomLogic": false,
+   "brokenReason": "SPA-recon 2026-10-26: domain dead/parked/repurposed (for-sale park, gambling/affiliate redirect, or gone) — not a manga site."
   },
   {
    "id": "birdmanga",
@@ -12290,7 +12330,8 @@
     }
    },
    "antiBot": "cloudflare",
-   "needsCustomLogic": false
+   "needsCustomLogic": false,
+   "brokenReason": "SPA-recon 2026-10-26: domain dead/parked/repurposed (for-sale park, gambling/affiliate redirect, or gone) — not a manga site."
   },
   {
    "id": "comic21",
@@ -12360,7 +12401,7 @@
    "lang": "en",
    "engine": "mangareader",
    "domain": "cosmic-scans.com",
-   "broken": false,
+   "broken": true,
    "pageSize": 20,
    "config": {
     "pageSize": 20,
@@ -12372,7 +12413,8 @@
    },
    "antiBot": "cloudflare",
    "cfWall": "B",
-   "needsCustomLogic": false
+   "needsCustomLogic": false,
+   "brokenReason": "SPA-recon 2026-10-26: domain dead/parked/repurposed (for-sale park, gambling/affiliate redirect, or gone) — not a manga site."
   },
   {
    "id": "culturedworks",
@@ -12418,7 +12460,7 @@
    "engine": "mangareader",
    "domain": "cypheroscans.xyz",
    "broken": true,
-   "brokenReason": "dead upstream, no verified successor (2026-07 recovery sweep)",
+   "brokenReason": "SPA-recon 2026-10-26: domain dead/parked/repurposed (for-sale park, gambling/affiliate redirect, or gone) — not a manga site.",
    "pageSize": 20,
    "config": {
     "pageSize": 20,
@@ -12455,7 +12497,7 @@
     "searchPageSize": 10
    },
    "needsCustomLogic": false,
-   "brokenReason": "disabled by canonical source health patch"
+   "brokenReason": "SPA-recon 2026-10-26: domain dead/parked/repurposed (for-sale park, gambling/affiliate redirect, or gone) — not a manga site."
   },
   {
    "id": "dojing",
@@ -12655,7 +12697,7 @@
    "engine": "mangareader",
    "domain": "ehentaimanga.com",
    "broken": true,
-   "brokenReason": "dead upstream, no verified successor (2026-07 recovery sweep)",
+   "brokenReason": "SPA-recon 2026-10-26: domain dead/parked/repurposed (for-sale park, gambling/affiliate redirect, or gone) — not a manga site.",
    "pageSize": 25,
    "config": {
     "pageSize": 25,
@@ -12877,7 +12919,8 @@
      "description": "#summary"
     }
    },
-   "needsCustomLogic": true
+   "needsCustomLogic": true,
+   "brokenReason": "ParkLogic-parked/monetized redirect domain (openresty 'Redirecting...' shim POSTing to router.parklogic.com); not a live manga site. Confirmed 2026-10-26."
   },
   {
    "id": "freakscans",
@@ -13199,7 +13242,8 @@
     "searchPageSize": 10,
     "locale": "en"
    },
-   "needsCustomLogic": false
+   "needsCustomLogic": false,
+   "brokenReason": "ParkLogic-parked/monetized redirect domain (openresty 'Redirecting...' shim POSTing to router.parklogic.com); not a live manga site. Confirmed 2026-10-26."
   },
   {
    "id": "kaiscans",
@@ -13207,7 +13251,7 @@
    "lang": "en",
    "engine": "mangareader",
    "domain": "luascans.com",
-   "broken": false,
+   "broken": true,
    "pageSize": 20,
    "config": {
     "pageSize": 20,
@@ -13216,7 +13260,8 @@
      "tagsExclusion": false
     }
    },
-   "needsCustomLogic": false
+   "needsCustomLogic": false,
+   "brokenReason": "ParkLogic-parked/monetized redirect domain (openresty 'Redirecting...' shim POSTing to router.parklogic.com); not a live manga site. Confirmed 2026-10-26."
   },
   {
    "id": "kanzenin",
@@ -13320,7 +13365,7 @@
    "contentType": "HENTAI",
    "engine": "mangareader",
    "domain": "komikremaja.icu",
-   "broken": false,
+   "broken": true,
    "pageSize": 20,
    "config": {
     "pageSize": 20,
@@ -13331,7 +13376,8 @@
      "tagsExclusion": false
     }
    },
-   "needsCustomLogic": false
+   "needsCustomLogic": false,
+   "brokenReason": "ParkLogic-parked/monetized redirect domain (openresty 'Redirecting...' shim POSTing to router.parklogic.com); not a live manga site. Confirmed 2026-10-26."
   },
   {
    "id": "komikdewasa_online",
@@ -13513,15 +13559,32 @@
    "id": "komiklokal",
    "name": "KomikLokal",
    "lang": "id",
+   "nsfw": true,
    "engine": "mangareader",
    "domain": "komikmu.top",
-   "broken": true,
+   "broken": false,
    "pageSize": 20,
    "config": {
     "pageSize": 20,
     "searchPageSize": 10,
-    "datePattern": "MMM d, yyyy",
-    "locale": "en"
+    "datePattern": "dd/MM/yyyy",
+    "locale": "en",
+    "listUrl": "/komik-dewasa",
+    "selectors": {
+     "mangaList": ".postbody .listupd .utao .uta, .postbody .listupd .bs .bsx",
+     "mangaListTitle": ".luf h4, .tt"
+    },
+    "listPage": {
+     "page": {
+      "mode": "PATH",
+      "firstPathTemplate": "{listUrl}/",
+      "pathTemplate": "{listUrl}/page/{page}/"
+     }
+    },
+    "chapters": {
+     "numberSource": "ATTR",
+     "numberAttr": "data-num"
+    }
    },
    "antiBot": "cloudflare",
    "needsCustomLogic": false
@@ -13566,7 +13629,7 @@
    "lang": "id",
    "engine": "mangareader",
    "domain": "komikmama.online",
-   "broken": true,
+   "broken": false,
    "pageSize": 30,
    "config": {
     "pageSize": 30,
@@ -13575,8 +13638,7 @@
    },
    "antiBot": "cloudflare",
    "cfWall": "B",
-   "needsCustomLogic": false,
-   "brokenReason": "disabled by canonical source health patch"
+   "needsCustomLogic": false
   },
   {
    "id": "komikpix",
@@ -13593,7 +13655,8 @@
     "searchPageSize": 14,
     "listUrl": "/hentai"
    },
-   "needsCustomLogic": false
+   "needsCustomLogic": false,
+   "brokenReason": "ParkLogic-parked/monetized redirect domain (openresty 'Redirecting...' shim POSTing to router.parklogic.com); not a live manga site. Confirmed 2026-10-26."
   },
   {
    "id": "komikpoi",
@@ -13918,7 +13981,7 @@
    "engine": "mangareader",
    "domain": "lunarscan.org",
    "broken": true,
-   "brokenReason": "dead upstream, no verified successor (2026-07 recovery sweep)",
+   "brokenReason": "SPA-recon 2026-10-26: domain dead/parked/repurposed (for-sale park, gambling/affiliate redirect, or gone) — not a manga site.",
    "pageSize": 20,
    "config": {
     "pageSize": 20,
@@ -13945,7 +14008,8 @@
      "tagsExclusion": false
     }
    },
-   "needsCustomLogic": false
+   "needsCustomLogic": false,
+   "brokenReason": "ParkLogic-parked/monetized redirect domain (openresty 'Redirecting...' shim POSTing to router.parklogic.com); not a live manga site. Confirmed 2026-10-26."
   },
   {
    "id": "lunarscans",
@@ -14094,7 +14158,7 @@
    "engine": "mangareader",
    "domain": "mangaatrend.net",
    "broken": true,
-   "brokenReason": "dead upstream, no verified successor (2026-07 recovery sweep)",
+   "brokenReason": "SPA-recon 2026-10-26: domain dead/parked/repurposed (for-sale park, gambling/affiliate redirect, or gone) — not a manga site.",
    "pageSize": 30,
    "config": {
     "pageSize": 30,
@@ -14236,7 +14300,8 @@
     "searchPageSize": 10,
     "listUrl": "/seriler"
    },
-   "needsCustomLogic": false
+   "needsCustomLogic": false,
+   "brokenReason": "ParkLogic-parked/monetized redirect domain (openresty 'Redirecting...' shim POSTing to router.parklogic.com); not a live manga site. Confirmed 2026-10-26."
   },
   {
    "id": "mangakimi",
@@ -14329,7 +14394,8 @@
      "tagsExclusion": false
     }
    },
-   "needsCustomLogic": false
+   "needsCustomLogic": false,
+   "brokenReason": "ParkLogic-parked/monetized redirect domain (openresty 'Redirecting...' shim POSTing to router.parklogic.com); not a live manga site. Confirmed 2026-10-26."
   },
   {
    "id": "mangamate",
@@ -14366,7 +14432,8 @@
      "tagsExclusion": false
     }
    },
-   "needsCustomLogic": false
+   "needsCustomLogic": false,
+   "brokenReason": "ParkLogic-parked/monetized redirect domain (openresty 'Redirecting...' shim POSTing to router.parklogic.com); not a live manga site. Confirmed 2026-10-26."
   },
   {
    "id": "manganoon",
@@ -14843,7 +14910,8 @@
      "tagsExclusion": false
     }
    },
-   "needsCustomLogic": false
+   "needsCustomLogic": false,
+   "brokenReason": "ParkLogic-parked/monetized redirect domain (openresty 'Redirecting...' shim POSTing to router.parklogic.com); not a live manga site. Confirmed 2026-10-26."
   },
   {
    "id": "manhwaplus",
@@ -15039,7 +15107,7 @@
    "lang": "id",
    "engine": "mangareader",
    "domain": "ngomik.asia",
-   "broken": true,
+   "broken": false,
    "pageSize": 20,
    "config": {
     "pageSize": 20,
@@ -15048,8 +15116,7 @@
    },
    "antiBot": "cloudflare",
    "cfWall": "B",
-   "needsCustomLogic": false,
-   "brokenReason": "disabled by canonical source health patch"
+   "needsCustomLogic": false
   },
   {
    "id": "nightscans",
@@ -15160,7 +15227,8 @@
      "tagsExclusion": false
     }
    },
-   "needsCustomLogic": false
+   "needsCustomLogic": false,
+   "brokenReason": "ParkLogic-parked/monetized redirect domain (openresty 'Redirecting...' shim POSTing to router.parklogic.com); not a live manga site. Confirmed 2026-10-26."
   },
   {
    "id": "ntrmanga",
@@ -15204,7 +15272,7 @@
    "lang": "pt",
    "engine": "mangareader",
    "domain": "origami-orpheans.com",
-   "broken": false,
+   "broken": true,
    "pageSize": 20,
    "config": {
     "pageSize": 20,
@@ -15212,7 +15280,8 @@
    },
    "antiBot": "cloudflare",
    "cfWall": "A",
-   "needsCustomLogic": false
+   "needsCustomLogic": false,
+   "brokenReason": "SPA-recon 2026-10-26: domain dead/parked/repurposed (for-sale park, gambling/affiliate redirect, or gone) — not a manga site."
   },
   {
    "id": "otsugami",
@@ -15337,7 +15406,8 @@
      "chapter": "div.chapter-list > a.chapter-item"
     }
    },
-   "needsCustomLogic": false
+   "needsCustomLogic": false,
+   "brokenReason": "ParkLogic-parked/monetized redirect domain (openresty 'Redirecting...' shim POSTing to router.parklogic.com); not a live manga site. Confirmed 2026-10-26."
   },
   {
    "id": "potatomanga",
@@ -15406,7 +15476,8 @@
      "tagsExclusion": false
     }
    },
-   "needsCustomLogic": false
+   "needsCustomLogic": false,
+   "brokenReason": "ParkLogic-parked/monetized redirect domain (openresty 'Redirecting...' shim POSTing to router.parklogic.com); not a live manga site. Confirmed 2026-10-26."
   },
   {
    "id": "raikiscan",
@@ -15415,7 +15486,7 @@
    "engine": "mangareader",
    "domain": "raikiscan.com",
    "broken": true,
-   "brokenReason": "disabled by canonical source health patch",
+   "brokenReason": "ParkLogic-parked/monetized redirect domain (openresty 'Redirecting...' shim POSTing to router.parklogic.com); not a live manga site. Confirmed 2026-10-26.",
    "pageSize": 20,
    "config": {
     "pageSize": 20,
@@ -15506,7 +15577,7 @@
    "engine": "mangareader",
    "domain": "reaper-scans.com",
    "broken": true,
-   "brokenReason": "dead upstream, no verified successor (2026-07 recovery sweep)",
+   "brokenReason": "SPA-recon 2026-10-26: domain dead/parked/repurposed (for-sale park, gambling/affiliate redirect, or gone) — not a manga site.",
    "pageSize": 30,
    "config": {
     "pageSize": 30,
@@ -15568,7 +15639,8 @@
     "searchPageSize": 10
    },
    "antiBot": "cloudflare",
-   "needsCustomLogic": false
+   "needsCustomLogic": false,
+   "brokenReason": "SPA-recon 2026-10-26: domain dead/parked/repurposed (for-sale park, gambling/affiliate redirect, or gone) — not a manga site."
   },
   {
    "id": "rizzcomic",
@@ -15619,7 +15691,8 @@
      "tagsExclusion": false
     }
    },
-   "needsCustomLogic": false
+   "needsCustomLogic": false,
+   "brokenReason": "SPA-recon 2026-10-26: domain dead/parked/repurposed (for-sale park, gambling/affiliate redirect, or gone) — not a manga site."
   },
   {
    "id": "rokaricomics",
@@ -15679,7 +15752,8 @@
      "tagsExclusion": false
     }
    },
-   "needsCustomLogic": false
+   "needsCustomLogic": false,
+   "brokenReason": "SPA-recon 2026-10-26: domain dead/parked/repurposed (for-sale park, gambling/affiliate redirect, or gone) — not a manga site."
   },
   {
    "id": "sekaikomik",
@@ -15733,7 +15807,8 @@
     "searchPageSize": 20,
     "datePattern": "MMM d, yyyy"
    },
-   "needsCustomLogic": false
+   "needsCustomLogic": false,
+   "brokenReason": "ParkLogic-parked/monetized redirect domain (openresty 'Redirecting...' shim POSTing to router.parklogic.com); not a live manga site. Confirmed 2026-10-26."
   },
   {
    "id": "sereinscan",
@@ -15897,7 +15972,8 @@
     }
    },
    "antiBot": "cloudflare",
-   "needsCustomLogic": false
+   "needsCustomLogic": false,
+   "brokenReason": "ParkLogic-parked/monetized redirect domain (openresty 'Redirecting...' shim POSTing to router.parklogic.com); not a live manga site. Confirmed 2026-10-26."
   },
   {
    "id": "skanlacjefeniksy",
@@ -15980,7 +16056,8 @@
     "searchPageSize": 10,
     "listUrl": "/series"
    },
-   "needsCustomLogic": false
+   "needsCustomLogic": false,
+   "brokenReason": "ParkLogic-parked/monetized redirect domain (openresty 'Redirecting...' shim POSTing to router.parklogic.com); not a live manga site. Confirmed 2026-10-26."
   },
   {
    "id": "sodsaime",
@@ -16253,7 +16330,7 @@
    "engine": "mangareader",
    "domain": "adumanga.com",
    "broken": true,
-   "brokenReason": "dead upstream, no verified successor (2026-07 recovery sweep)",
+   "brokenReason": "SPA-recon 2026-10-26: domain dead/parked/repurposed (for-sale park, gambling/affiliate redirect, or gone) — not a manga site.",
    "pageSize": 20,
    "config": {
     "pageSize": 20,
@@ -16429,7 +16506,7 @@
    "lang": "es",
    "engine": "mangareader",
    "domain": "threedaos.zdrz.xyz",
-   "broken": false,
+   "broken": true,
    "pageSize": 20,
    "config": {
     "pageSize": 20,
@@ -16438,7 +16515,8 @@
      "tagsExclusion": false
     }
    },
-   "needsCustomLogic": false
+   "needsCustomLogic": false,
+   "brokenReason": "ParkLogic-parked/monetized redirect domain (openresty 'Redirecting...' shim POSTing to router.parklogic.com); not a live manga site. Confirmed 2026-10-26."
   },
   {
    "id": "tsundoku",
@@ -16466,7 +16544,7 @@
    "lang": "es",
    "engine": "mangareader",
    "domain": "tumanhwas.com",
-   "broken": false,
+   "broken": true,
    "pageSize": 20,
    "config": {
     "pageSize": 20,
@@ -16482,7 +16560,8 @@
    },
    "antiBot": "cloudflare",
    "cfWall": "B",
-   "needsCustomLogic": true
+   "needsCustomLogic": true,
+   "brokenReason": "SPA-recon 2026-10-26: domain dead/parked/repurposed (for-sale park, gambling/affiliate redirect, or gone) — not a manga site."
   },
   {
    "id": "tukangkomik",
@@ -16701,7 +16780,7 @@
    "lang": "en",
    "engine": "mangareader",
    "domain": "xcalibrscans.com",
-   "broken": false,
+   "broken": true,
    "pageSize": 20,
    "config": {
     "pageSize": 20,
@@ -16712,7 +16791,8 @@
    },
    "antiBot": "cloudflare",
    "cfWall": "B",
-   "needsCustomLogic": false
+   "needsCustomLogic": false,
+   "brokenReason": "SPA-recon 2026-10-26: domain dead/parked/repurposed (for-sale park, gambling/affiliate redirect, or gone) — not a manga site."
   },
   {
    "id": "xxxrevolutionscantrad",
@@ -16804,7 +16884,7 @@
    "lang": "tr",
    "engine": "mangareader",
    "domain": "zenithscans.com",
-   "broken": true,
+   "broken": false,
    "pageSize": 20,
    "config": {
     "pageSize": 20,
@@ -16813,8 +16893,20 @@
      "tagsExclusion": false
     }
    },
-   "needsCustomLogic": false,
-   "brokenReason": "disabled by canonical source health patch"
+   "needsCustomLogic": false
+  },
+  {
+   "id": "MANGATARO",
+   "name": "MangaTaro",
+   "lang": "en",
+   "nsfw": false,
+   "contentType": "MANGA",
+   "engine": "mangataro",
+   "domain": "mangataro.org",
+   "broken": false,
+   "pageSize": 20,
+   "config": {},
+   "needsCustomLogic": false
   },
   {
    "id": "anzmangashd",
@@ -17607,7 +17699,7 @@
    "domain": "utoon.net",
    "altDomains": [],
    "broken": true,
-   "brokenReason": "no bundled engine (pagedmanga base parser — needs a dedicated engine; not renderable by the data-driven set)",
+   "brokenReason": "SPA-recon 2026-10-26: domain dead/parked/repurposed (for-sale park, gambling/affiliate redirect, or gone) — not a manga site.",
    "pageSize": 28,
    "config": {
     "sortOrders": [
@@ -17733,12 +17825,13 @@
    "contentType": "MANGA",
    "engine": "scan",
    "domain": "www.mangafr.org",
-   "broken": false,
+   "broken": true,
    "config": {
     "listUrl": "/series",
     "discoverTags": false
    },
-   "needsCustomLogic": false
+   "needsCustomLogic": false,
+   "brokenReason": "SPA-recon 2026-10-26: domain dead/parked/repurposed (for-sale park, gambling/affiliate redirect, or gone) — not a manga site."
   },
   {
    "id": "mangaitalia",
@@ -17748,9 +17841,10 @@
    "contentType": "MANGA",
    "engine": "scan",
    "domain": "mangaita.io",
-   "broken": false,
+   "broken": true,
    "config": {},
-   "needsCustomLogic": false
+   "needsCustomLogic": false,
+   "brokenReason": "ParkLogic-parked/monetized redirect domain (openresty 'Redirecting...' shim POSTing to router.parklogic.com); not a live manga site. Confirmed 2026-10-26."
   },
   {
    "id": "mangaterra",
@@ -17773,12 +17867,13 @@
    "contentType": "MANGA",
    "engine": "scan",
    "domain": "scanita.org",
-   "broken": false,
+   "broken": true,
    "config": {
     "chaptersDocumentSelector": ".container-fluid button.w-100",
     "chaptersDocumentAttr": "data-path"
    },
-   "needsCustomLogic": false
+   "needsCustomLogic": false,
+   "brokenReason": "ParkLogic-parked/monetized redirect domain (openresty 'Redirecting...' shim POSTing to router.parklogic.com); not a live manga site. Confirmed 2026-10-26."
   },
   {
    "id": "scantrad",
@@ -17788,9 +17883,10 @@
    "contentType": "MANGA",
    "engine": "scan",
    "domain": "scan-trad.com",
-   "broken": false,
+   "broken": true,
    "config": {},
-   "needsCustomLogic": false
+   "needsCustomLogic": false,
+   "brokenReason": "ParkLogic-parked/monetized redirect domain (openresty 'Redirecting...' shim POSTing to router.parklogic.com); not a live manga site. Confirmed 2026-10-26."
   },
   {
    "id": "scanvforg",
@@ -17801,7 +17897,7 @@
    "engine": "scan",
    "domain": "scanvf.org",
    "broken": true,
-   "brokenReason": "dead upstream, no verified successor (2026-07 recovery sweep)",
+   "brokenReason": "SPA-recon 2026-10-26: domain dead/parked/repurposed (for-sale park, gambling/affiliate redirect, or gone) — not a manga site.",
    "config": {},
    "needsCustomLogic": false
   },
@@ -19226,7 +19322,7 @@
    "contentType": "HENTAI",
    "engine": "zeistmanga",
    "domain": "klmanhua.com",
-   "broken": false,
+   "broken": true,
    "pageSize": 12,
    "config": {
     "tagScrape": {
@@ -19236,7 +19332,8 @@
      "titleMode": "text",
      "titleCase": false
     }
-   }
+   },
+   "brokenReason": "SPA-recon 2026-10-26: domain dead/parked/repurposed (for-sale park, gambling/affiliate redirect, or gone) — not a manga site."
   },
   {
    "id": "komikges",
@@ -19334,7 +19431,7 @@
    "engine": "zeistmanga",
    "domain": "www.mangahub.link",
    "broken": true,
-   "brokenReason": "dead upstream, no verified successor (2026-07 recovery sweep)",
+   "brokenReason": "SPA-recon 2026-10-26: domain dead/parked/repurposed (for-sale park, gambling/affiliate redirect, or gone) — not a manga site.",
    "pageSize": 12,
    "config": {
     "stateOngoing": "مستمر",
@@ -19360,7 +19457,7 @@
    "engine": "zeistmanga",
    "domain": "www.manga-soul.com",
    "broken": true,
-   "brokenReason": "dead upstream, no verified successor (2026-07 recovery sweep)",
+   "brokenReason": "SPA-recon 2026-10-26: domain dead/parked/repurposed (for-sale park, gambling/affiliate redirect, or gone) — not a manga site.",
    "pageSize": 12,
    "config": {}
   },
@@ -19878,7 +19975,7 @@
    "brokenReason": "disabled by canonical source health patch"
   }
  ],
- "count": 1107,
- "liveCount": 583,
- "hash": "d629f4a23227e9da"
+ "count": 1108,
+ "liveCount": 600,
+ "hash": "1a916a180577dec6"
 }

@@ -81,9 +81,12 @@ object EngineRegistry {
 
         // --- ported from custom kotatsu parsers (real-user sources missing from the catalogue) ---
         "atsumoe"        to Creator(AtsuMoeEngineFactory::create),
+        "afroditscans"   to Creator(AfroditScansEngineFactory::create),
+        "mangataro"      to Creator(MangaTaroEngineFactory::create),
         "baozimh"        to Creator(BaozimhEngineFactory::create),
         "demonicscans"   to Creator(DemonicScansEngineFactory::create),
         "mangaball"      to Creator(MangaBallEngineFactory::create),
+        "mangabuddy"      to Creator(MangaBuddyEngineFactory::create),
         "mangakawaii"    to Creator(MangaKawaiiEngineFactory::create),
         "mangapill"      to Creator(MangaPillEngineFactory::create),
         "mangaplus"      to Creator(MangaPlusEngineFactory::create),

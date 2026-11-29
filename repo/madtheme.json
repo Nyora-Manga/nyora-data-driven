@@ -28,29 +28,6 @@
   "cfWall": "A"
  },
  {
-  "id": "MANGABUDDY",
-  "name": "MangaBuddy",
-  "lang": "en",
-  "nsfw": false,
-  "contentType": "MANGA",
-  "engine": "madtheme",
-  "domain": "mangabuddy.com",
-  "altDomains": [],
-  "className": "MangaBuddy",
-  "file": "en/MangaBuddy.kt",
-  "config": {},
-  "configComplex": {},
-  "overriddenMethods": [],
-  "parsingOverrides": [],
-  "needsCustomLogic": false,
-  "warnings": [
-   "@Broken(\"Website down forever\") in kotatsu."
-  ],
-  "pageSize": 48,
-  "broken": true,
-  "antiBot": "cloudflare"
- },
- {
   "id": "MANGACUTE",
   "name": "MangaCute",
   "lang": "en",

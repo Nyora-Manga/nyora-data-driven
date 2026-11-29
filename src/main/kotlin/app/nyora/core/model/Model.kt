@@ -133,6 +133,7 @@ enum class ContentRating {
  */
 data class MangaListFilter(
     val query: String? = null,
+    val sortOrder: SortOrder? = null,
     val tags: Set<MangaTag> = emptySet(),
     val tagsExclude: Set<MangaTag> = emptySet(),
     val states: Set<MangaState> = emptySet(),

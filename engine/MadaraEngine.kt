@@ -124,31 +124,39 @@ class MadaraEngine(
 	// Listing (kotatsu getListPage): getPopular / getLatest / search all funnel through listPage
 	// -----------------------------------------------------------------------------------------
 
-	override suspend fun getPopular(page: Int): List<Manga> =
+	override val multiValueFilters: Set<String> = setOf("State")
+
+	override val advancedFilterOptions: Map<String, List<String>>
+        get() = if (extras.pathBrowse != null) emptyMap() else buildMap {
+        put("Sort", availableSortOrders.map { it.name })
+        put("Tags", emptyList())
+        if (capabilities.tagsExclusion) put("Excluded tags", emptyList())
+        put("State", listOf("ONGOING", "FINISHED", "ABANDONED", "PAUSED", "UPCOMING"))
+        put("Rating", listOf("SAFE", "ADULT"))
+        if (capabilities.year) put("Year", emptyList())
+        if (capabilities.authorSearch && cfg.withoutAjax) put("Author", emptyList())
+    }
+
+    override suspend fun getPopular(page: Int): List<Manga> =
 		listPage(page, SortOrder.POPULARITY, query = null, filter = MangaListFilter.EMPTY)
 
 	override suspend fun getLatest(page: Int): List<Manga> =
 		listPage(page, SortOrder.UPDATED, query = null, filter = MangaListFilter.EMPTY)
 
 	override suspend fun search(page: Int, query: String?, filter: MangaListFilter): List<Manga> {
-		val order = if (!query.isNullOrEmpty()) SortOrder.RELEVANCE else SortOrder.UPDATED
+		val order = filter.sortOrder?.takeIf { it in availableSortOrders } ?: (if (!query.isNullOrEmpty()) SortOrder.RELEVANCE else SortOrder.UPDATED)
 		return listPage(page, order, query, filter)
 	}
 
-	private suspend fun listPage(
+	/** ABSORB(getListPage withoutAjax): build the plain `?s=&post_type=wp-manga` browse URL.
+	 *  Reused as an automatic fallback when a site's admin-ajax load_more is dead (403/empty). */
+	private fun withoutAjaxUrl(
 		page: Int,
 		order: SortOrder,
 		query: String?,
 		filter: MangaListFilter,
-	): List<Manga> {
-		// ABSORB(getListPage): separate-search + path-based genre/catalog browse (ManyToon family).
-		extras.pathBrowse?.let { pb ->
-			val url = buildPathBrowseUrl(pb, page, order, query, filter)
-			return parseMangaList(fetchDoc(url), pb.container)
-		}
-		return if (cfg.withoutAjax) {
-			// ---- withoutAjax: plain GET ?s=&post_type=wp-manga pages -------------------------
-			val pages = page + 1
+	): String {
+		val pages = page + 1
 			val url = buildString {
 				append("https://").append(domain)
 				if (pages > 1) {
@@ -195,7 +203,44 @@ class MadaraEngine(
 					else -> {}
 				}
 			}
-			parseMangaList(fetchDoc(url))
+		return url
+	}
+
+	/** Archive-page fallback: `/{listUrl}?m_orderby={sort}` with `/page/{n}/` paging. Some Madara
+	 *  sites serve cards only on the taxonomy archive, not the `?s=` search endpoint. */
+	private fun archiveUrl(page: Int, order: SortOrder): String = buildString {
+		val wpPage = page + 1
+		append("https://").append(domain).append("/").append(cfg.listUrl.trim('/')).append("/")
+		if (wpPage > 1) append("page/").append(wpPage).append("/")
+		append("?m_orderby=")
+		when (order) {
+			SortOrder.POPULARITY -> append("views")
+			SortOrder.UPDATED -> append("latest")
+			SortOrder.NEWEST -> append("new-manga")
+			SortOrder.ALPHABETICAL -> append("alphabet")
+			SortOrder.RATING -> append("rating")
+			else -> append("latest")
+		}
+	}
+
+	private suspend fun listPage(
+		page: Int,
+		order: SortOrder,
+		query: String?,
+		filter: MangaListFilter,
+	): List<Manga> {
+		// ABSORB(getListPage): separate-search + path-based genre/catalog browse (ManyToon family).
+		extras.pathBrowse?.let { pb ->
+			val url = buildPathBrowseUrl(pb, page, order, query, filter)
+			return parseMangaList(fetchDoc(url), pb.container)
+		}
+		return if (cfg.withoutAjax) {
+			// ---- withoutAjax: plain GET ?s=&post_type=wp-manga, then archive fallback --------
+			val viaSearch = runCatching {
+				parseMangaList(fetchDoc(withoutAjaxUrl(page, order, query, filter)))
+			}.getOrDefault(emptyList())
+			if (viaSearch.isNotEmpty() || !query.isNullOrEmpty()) viaSearch
+			else runCatching { parseMangaList(fetchDoc(archiveUrl(page, order))) }.getOrDefault(emptyList())
 		} else {
 			// ---- AJAX: POST admin-ajax.php with the madara_load_more vars[...] template ------
 			val payload = createRequestTemplate()
@@ -292,7 +337,17 @@ class MadaraEngine(
 					if (it == ContentRating.ADULT) ADULT_SERIALIZED else ""
 			}
 
-			parseMangaList(fetchDoc("https://$domain/wp-admin/admin-ajax.php", method = "POST", form = payload))
+			run {
+				val viaAjax = runCatching {
+					parseMangaList(fetchDoc("https://$domain/wp-admin/admin-ajax.php", method = "POST", form = payload))
+				}.getOrDefault(emptyList())
+				if (viaAjax.isNotEmpty()) return@run viaAjax
+				val viaSearch = runCatching {
+					parseMangaList(fetchDoc(withoutAjaxUrl(page, order, query, filter)))
+				}.getOrDefault(emptyList())
+				if (viaSearch.isNotEmpty() || !query.isNullOrEmpty()) return@run viaSearch
+				runCatching { parseMangaList(fetchDoc(archiveUrl(page, order))) }.getOrDefault(emptyList())
+			}
 		}
 	}
 

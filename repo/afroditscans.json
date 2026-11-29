@@ -1,0 +1,15 @@
+[
+ {
+  "id": "afroditscans",
+  "name": "AfroditScans",
+  "lang": "tr",
+  "engine": "afroditscans",
+  "needsCustomLogic": false,
+  "domain": "afroditscans.com",
+  "config": {},
+  "pageSize": 20,
+  "broken": false,
+  "nsfw": false,
+  "contentType": "MANGA"
+ }
+]

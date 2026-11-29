@@ -1,0 +1,15 @@
+[
+ {
+  "id": "MANGATARO",
+  "name": "MangaTaro",
+  "lang": "en",
+  "nsfw": false,
+  "contentType": "MANGA",
+  "engine": "mangataro",
+  "domain": "mangataro.org",
+  "needsCustomLogic": false,
+  "config": {},
+  "pageSize": 20,
+  "broken": false
+ }
+]

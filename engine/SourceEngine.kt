@@ -242,6 +242,11 @@ interface SourceEngine {
     /** Filter capabilities exposed to the UI. */
     val capabilities: FilterCapabilities
 
+    /** Opt in only when search consumes these constraints across every page. Empty means no advanced UI. */
+    val multiValueFilters: Set<String> get() = emptySet()
+
+    val advancedFilterOptions: Map<String, List<String>> get() = emptyMap()
+
     /**
      * A page of the popular/browse listing.
      * @param page 0-indexed page (kotatsu paginator.firstPage = 0).

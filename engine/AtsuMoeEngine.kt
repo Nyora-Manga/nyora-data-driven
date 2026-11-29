@@ -111,8 +111,8 @@ class AtsuMoeEngine(
         // QUERY_COMPONENT_ENCODE_SET (commas stay literal, spaces -> %20).
         val url = buildString {
             append(apiUrl).append(endpoint)
-            append("?page=").append(page.toString())
-            append("&types=").append(cfg.contentTypes.queryEncoded())
+            append("?offset=").append((page * cfg.pageSize).toString())
+            append("&limit=").append(cfg.pageSize.toString())
         }
         val json = fetchJson(url)
         val items = json.optJSONArray("items") ?: return emptyList()
@@ -125,14 +125,11 @@ class AtsuMoeEngine(
         // kotatsu built every param with OkHttp addQueryParameter, so each value is encoded with
         // OkHttp's QUERY_COMPONENT_ENCODE_SET (commas in the multi-field params stay literal).
         val url = buildString {
-            append("https://").append(domain).append("/collections/manga/documents/search")
+            append(apiUrl).append("search/manga")
             append("?q=").append(query.queryEncoded())
             append("&query_by=").append(cfg.searchQueryBy.queryEncoded())
-            append("&limit=").append(cfg.pageSize.toString())
+            append("&per_page=").append(cfg.pageSize.toString())
             append("&page=").append(apiPage.toString())
-            append("&query_by_weights=").append(cfg.searchQueryByWeights.queryEncoded())
-            append("&include_fields=").append(cfg.searchIncludeFields.queryEncoded())
-            append("&num_typos=").append(cfg.searchNumTypos.queryEncoded())
         }
         val json = fetchJson(url)
         val hits = json.optJSONArray("hits") ?: return emptyList()
@@ -152,15 +149,7 @@ class AtsuMoeEngine(
         val poster = json.optString("poster")
         val imagePath = image.ifEmpty { poster }
 
-        val coverUrl = if (imagePath.isNotEmpty()) {
-            when {
-                imagePath.startsWith("http") -> imagePath
-                imagePath.startsWith("/") -> "https://$domain$imagePath"
-                else -> "https://$domain/static/$imagePath"
-            }
-        } else {
-            null
-        }
+        val coverUrl = if (imagePath.isNotEmpty()) resolveImage(imagePath) else null
 
         return Manga(
             id = id,
@@ -197,11 +186,7 @@ class AtsuMoeEngine(
         // kotatsu parses the poster object -> "/static/{image}".
         val posterObj = mangaPage.optJSONObject("poster")
         val posterImage = posterObj?.optString("image")
-        val coverUrl = if (!posterImage.isNullOrEmpty()) {
-            "https://$domain/static/$posterImage"
-        } else {
-            manga.coverUrl
-        }
+        val coverUrl = if (!posterImage.isNullOrEmpty()) resolveImage(posterImage) else manga.coverUrl
 
         val tagsArray = mangaPage.optJSONArray("tags")
         val tags = if (tagsArray != null) {
@@ -327,9 +312,16 @@ class AtsuMoeEngine(
 
         return (0 until pages.length()).map { i ->
             val imagePath = pages.getJSONObject(i).getString("image")
-            val fullUrl = "https://$domain$imagePath"
+            val fullUrl = resolveImage(imagePath)
             MangaPage(id = fullUrl, url = fullUrl, preview = null, source = source.id)
         }
+    }
+
+    /** Resolve an atsu.moe image path against the CDN base (posters + reader pages live on cdn.atsu.moe). */
+    private fun resolveImage(path: String): String = when {
+        path.startsWith("http") -> path
+        path.startsWith("/") -> "${cfg.cdnBase}$path"
+        else -> "${cfg.cdnBase}/static/$path"
     }
 
     // Pages are already absolute image urls.
@@ -398,11 +390,12 @@ data class AtsuMoeConfig(
     /** `types` filter for the infinite lists (kotatsu constant "Manga,Manwha,Manhua,OEL"). */
     val contentTypes: String = "Manga,Manwha,Manhua,OEL",
     /** POPULARITY list endpoint (kotatsu "infinite/trending"). */
-    val trendingEndpoint: String = "infinite/trending",
+    val trendingEndpoint: String = "home2/popular",
     /** UPDATED list endpoint (kotatsu "infinite/recentlyUpdated"). */
-    val updatedEndpoint: String = "infinite/recentlyUpdated",
+    val updatedEndpoint: String = "home2/recentlyUpdated",
     /** Typesense `query_by` fields (kotatsu "title,englishTitle,otherNames"). */
-    val searchQueryBy: String = "title,englishTitle,otherNames",
+    val searchQueryBy: String = "title",
+    val cdnBase: String = "https://cdn.atsu.moe",
     /** Typesense `query_by_weights` (kotatsu "3,2,1"). */
     val searchQueryByWeights: String = "3,2,1",
     /** Typesense `include_fields` (kotatsu "id,title,englishTitle,poster"). */
@@ -450,6 +443,7 @@ data class AtsuMoeConfig(
                 contentTypes = str("contentTypes", d.contentTypes),
                 trendingEndpoint = str("trendingEndpoint", d.trendingEndpoint),
                 updatedEndpoint = str("updatedEndpoint", d.updatedEndpoint),
+                cdnBase = str("cdnBase", d.cdnBase),
                 searchQueryBy = str("searchQueryBy", d.searchQueryBy),
                 searchQueryByWeights = str("searchQueryByWeights", d.searchQueryByWeights),
                 searchIncludeFields = str("searchIncludeFields", d.searchIncludeFields),

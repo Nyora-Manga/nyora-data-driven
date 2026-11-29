@@ -23,8 +23,11 @@ class RequestGrammarEngineTest {
         val context = RecordingEngineContext()
         MadaraEngine(testSource("MADARA"), context).search(2, reservedQuery, app.nyora.core.model.MangaListFilter.EMPTY)
 
-        assertEquals(reservedQuery, context.requests.single().form?.get("vars[s]"))
-        assertEquals("2", context.requests.single().form?.get("page"))
+        // An empty AJAX answer makes the engine retry on the plain ?s= route, so the recording holds
+        // the AJAX request first and the fallback after it; the grammar under test is the first one.
+        val ajax = context.requests.first()
+        assertEquals(reservedQuery, ajax.form?.get("vars[s]"))
+        assertEquals("2", ajax.form?.get("page"))
     }
 
     @Test

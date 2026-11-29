@@ -107,14 +107,23 @@ class MangaDexEngine(
 
 	// --- listing (kotatsu getList) --------------------------------------------------------------
 
-	override suspend fun getPopular(page: Int): List<Manga> =
+	override val multiValueFilters: Set<String> = setOf("State", "Rating")
+
+	override val advancedFilterOptions: Map<String, List<String>>
+        get() = linkedMapOf(
+        "Sort" to availableSortOrders.map { it.name }, "Tags" to emptyList(), "Excluded tags" to emptyList(),
+        "State" to listOf("ONGOING", "FINISHED", "ABANDONED", "PAUSED"),
+        "Rating" to listOf("SAFE", "SUGGESTIVE", "ADULT"), "Year" to emptyList(), "Locale" to emptyList(),
+    )
+
+    override suspend fun getPopular(page: Int): List<Manga> =
 		getList(page, SortOrder.POPULARITY, query = null, filter = MangaListFilter.EMPTY)
 
 	override suspend fun getLatest(page: Int): List<Manga> =
 		getList(page, SortOrder.UPDATED, query = null, filter = MangaListFilter.EMPTY)
 
 	override suspend fun search(page: Int, query: String?, filter: MangaListFilter): List<Manga> {
-		val order = if (!query.isNullOrEmpty()) SortOrder.RELEVANCE else SortOrder.UPDATED
+		val order = filter.sortOrder?.takeIf { it in availableSortOrders } ?: (if (!query.isNullOrEmpty()) SortOrder.RELEVANCE else SortOrder.UPDATED)
 		return getList(page, order, query, filter)
 	}
 
@@ -149,6 +158,8 @@ class MangaDexEngine(
 			if (filter.year != 0) {
 				append("&year=").append(filter.year)
 			}
+
+			filter.locale?.let { append("&availableTranslatedLanguage[]=").append(it.toLanguageTag().lowercase(Locale.ROOT)) }
 
 			// Content rating: honor the user's selection; otherwise fan out to ALL ratings (kotatsu default).
 			if (filter.contentRating.isEmpty()) {

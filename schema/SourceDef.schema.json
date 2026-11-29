@@ -40,14 +40,7 @@
       "type": "string",
       "description": "Which bundled generic engine renders this source. Acts as the discriminator selecting the shape of `config`. Only `madara` and `mangareader` have a typed `config` schema (see allOf below); every other engine reads its pure-data config from the free-form `config` object (the Kotlin SourceDef.rawConfig escape hatch).",
       "enum": [
-        "madara", "mangareader",
-        "animebootstrap", "asurascans", "batoto", "cupfox", "fmreader", "foolslide",
-        "fuzzydoodle", "galleryadults", "gattsu", "guya", "heancms", "heancmsalt",
-        "hotcomics", "iken", "keyoapp", "liliana", "madtheme", "manga18", "mangabox",
-        "mangadex", "mangadventure", "mangago", "mmrcms", "natsu", "onemanga",
-        "pizzareader", "scan", "signedrest", "sinmh", "wpcomics", "zeistmanga", "zmanga",
-        "eightmuses", "ehentai", "hitomi", "atsumoe", "baozimh", "demonicscans", "mangaball", "mangakawaii", "mangapill",
-        "webtoons", "weebcentral", "mangaplus", "mangafire", "pagedmanga", "initmanga"
+        "afroditscans", "animebootstrap", "asurascans", "atsumoe", "baozimh", "batoto", "cupfox", "demonicscans", "ehentai", "eightmuses", "fmreader", "foolslide", "fuzzydoodle", "galleryadults", "gattsu", "guya", "heancms", "heancmsalt", "hitomi", "hotcomics", "iken", "initmanga", "keyoapp", "liliana", "madara", "madtheme", "manga18", "mangaball", "mangabox", "mangabuddy", "mangadex", "mangadventure", "mangafire", "mangago", "mangakawaii", "mangapill", "mangaplus", "mangareader", "mangataro", "mmrcms", "natsu", "onemanga", "pagedmanga", "pizzareader", "scan", "signedrest", "sinmh", "webtoons", "weebcentral", "wpcomics", "zeistmanga", "zmanga"
       ]
     },
     "domain": {

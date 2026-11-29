@@ -5,14 +5,20 @@
   "lang": "es",
   "nsfw": false,
   "contentType": "MANGA",
-  "engine": "heancmsalt",
+  "engine": "mangareader",
   "domain": "legionscans.com",
   "needsCustomLogic": false,
   "customMethods": [],
-  "brokenUpstream": true,
-  "config": {},
-  "pageSize": 18,
-  "broken": true,
+  "brokenUpstream": false,
+  "config": {
+   "listUrl": "/wp/manga",
+   "pageSize": 20,
+   "listPage": {
+    "search": { "mode": "PATH_PAGE", "path": "/wp", "param": "s" }
+   }
+  },
+  "pageSize": 20,
+  "broken": false,
   "antiBot": "cloudflare"
  },
  {

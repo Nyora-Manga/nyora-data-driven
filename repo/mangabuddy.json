@@ -1,0 +1,18 @@
+[
+ {
+  "id": "MANGABUDDY",
+  "name": "MangaBuddy",
+  "lang": "en",
+  "nsfw": false,
+  "contentType": "MANGA",
+  "engine": "mangabuddy",
+  "domain": "mangabuddy1.co.uk",
+  "altDomains": [
+   "mangabuddy.com"
+  ],
+  "needsCustomLogic": false,
+  "config": {},
+  "pageSize": 20,
+  "broken": false
+ }
+]

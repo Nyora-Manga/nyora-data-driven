@@ -2725,17 +2725,34 @@
   "id": "komiklokal",
   "name": "KomikLokal",
   "lang": "id",
+  "nsfw": true,
   "engine": "mangareader",
   "needsCustomLogic": false,
   "domain": "komikmu.top",
   "config": {
    "pageSize": 20,
    "searchPageSize": 10,
-   "datePattern": "MMM d, yyyy",
-   "locale": "en"
+   "datePattern": "dd/MM/yyyy",
+   "locale": "en",
+   "listUrl": "/komik-dewasa",
+   "selectors": {
+    "mangaList": ".postbody .listupd .utao .uta, .postbody .listupd .bs .bsx",
+    "mangaListTitle": ".luf h4, .tt"
+   },
+   "listPage": {
+    "page": {
+     "mode": "PATH",
+     "firstPathTemplate": "{listUrl}/",
+     "pathTemplate": "{listUrl}/page/{page}/"
+    }
+   },
+   "chapters": {
+    "numberSource": "ATTR",
+    "numberAttr": "data-num"
+   }
   },
   "pageSize": 20,
-  "broken": true,
+  "broken": false,
   "antiBot": "cloudflare"
  },
  {
@@ -4366,25 +4383,6 @@
   "pageSize": 20,
   "broken": true,
   "brokenReason": "dead upstream, no verified successor (2026-07 recovery sweep)"
- },
- {
-  "id": "afroditscans",
-  "name": "AfroditScans",
-  "lang": "tr",
-  "engine": "mangareader",
-  "needsCustomLogic": false,
-  "domain": "afroditscans.com",
-  "config": {
-   "pageSize": 20,
-   "searchPageSize": 10,
-   "datePattern": "MMM d, yyyy",
-   "capabilities": {
-    "tagsExclusion": false
-   },
-   "netshield": true
-  },
-  "pageSize": 20,
-  "broken": true
  },
  {
   "id": "arcurafansub",

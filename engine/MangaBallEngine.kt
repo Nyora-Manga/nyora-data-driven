@@ -10,51 +10,44 @@ import app.nyora.core.model.MangaTag
 import app.nyora.core.model.SortOrder
 import org.json.JSONArray
 import org.json.JSONObject
-import org.jsoup.Jsoup
-import org.jsoup.nodes.Document
 import java.net.URLEncoder
 import java.text.SimpleDateFormat
 import java.util.Locale
+import java.util.TimeZone
 
 /**
- * MangaBallEngine — a single, generic, DATA-DRIVEN [SourceEngine] for **mangaball.net**, the
- * data-driven port of kotatsu-parsers `site/all/MangaBall.kt` (abstract base + 40 language
- * subclasses, ~892 lines). MangaBall is a **hybrid** source: HTML for the title/chapter reader
- * pages and a CSRF-guarded JSON POST API (`/api/v1/…`) for search, advanced browse and the
- * chapter listing.
+ * MangaBallEngine — a single, generic, DATA-DRIVEN [SourceEngine] for **mangaball.com**, covering
+ * every language variant with one engine. MangaBall migrated from a Laravel/HTML + CSRF stack to a
+ * React/Next.js front-end talking to a public JSON API host (`api.mangaball.com/api/v1/…`). The
+ * front-end HTML is behind a Cloudflare interstitial, but the API host is open (no cookie, no CSRF,
+ * no challenge), so this engine talks to the API directly and never touches the HTML site.
  *
- * WHY ONE ENGINE FOR ALL LANGUAGE VARIANTS: every kotatsu subclass differs ONLY by its
- * `siteLanguages: Set<String>` (the site's translation-language codes, e.g. German=["de"],
- * Japanese=["jp"], Korean=["kr"], Chinese=["zh","zh-cn",…]). That set is threaded into exactly two
- * places — the `filters[translatedLanguage][]` advanced-search params and the chapter-listing
- * language filter/branch. So the whole family is one engine that reads its language set from
- * [SourceDef.rawConfig]. Each repo row supplies its own `siteLanguages`; nothing else changes.
+ * WHY ONE ENGINE FOR ALL LANGUAGE VARIANTS: the only per-variant knob is [MangaBallConfig.siteLanguages]
+ * — the site's translation-language codes (English=["en"], German=["de"], Korean=["kr"], …). It is
+ * threaded into exactly two params: `translated_language` on the browse/search endpoint and
+ * `language` on the chapter-listing endpoint. Everything else is identical, so each catalogue row
+ * supplies its own `siteLanguages` and nothing else changes.
  *
- * ---------------------------------------------------------------------------------------------
- * INTERCEPTOR REIMPLEMENTATION (documented per the contract):
- * The kotatsu parser is an okhttp [Interceptor]; [EngineContext] exposes no interceptor surface,
- * so the interceptor's behavior is reimplemented INLINE on every request this engine issues:
- *   1. Referer: `https://{domain}/` is added to all requests to the site (kotatsu adds it for the
- *      site host + the `*.poke-black-and-white.net` image host).
- *   2. The `show18PlusContent` adult cookie (kotatsu `context.cookieJar.insertCookies`) is sent as
- *      a `Cookie` header (EngineContext has no cookie jar).
- *   3. On the JSON API (`/api/…`) the `X-Requested-With: XMLHttpRequest` + `X-CSRF-TOKEN` headers
- *      are attached; a 403 triggers a CSRF refresh + one retry.
- * The one part that CANNOT be reproduced here is adding a `Referer` header to the PAGE IMAGE
- * downloads: [getPageImageUrl] returns only a URL string and the core downloader fetches it, so
- * the engine cannot attach headers to that request (see faithfulness note at the bottom). The page
- * image URLs come back already-absolute from the reader's `chapterImages` JSON — there is NO URL
- * rewrite to perform (the interceptor never rewrites the image host, it only adds a Referer).
+ * API SURFACE (all GET, host = [MangaBallConfig.apiHost], prefix `/api/v1`):
+ *   browse/search  `/title/search-advanced?sort_by=&sort_order=desc&page=&limit=&user_id=&adult_mode=no_18`
+ *                  `&tag_mode=AND&translated_language={lang}[&keyword={q}][&included_tags=id,id]`  → {data:[title]}
+ *   details        `/title/detail/{titleId}`                                                        → {data:title}
+ *   chapters       `/title/chapter-listing?title_id=&page=1&limit=1000&group_by=chapter_number`
+ *                  `&sort_order=asc&language={lang}&search=&user_id=`                                → {data:[chapter], pagination}
+ *   pages          `/chapter-detail?chapter_id={id}`                                                 → {data:{chapter:{pages:[absUrl]}}}
  *
- * DOMAIN-MODEL / CONFIG ASSUMPTIONS (mirroring the sibling engines): canonical
- * `app.nyora.core.model` types, String ids, `List`/`Set` collections, `uploadDate` = epoch millis,
- * `source` = [SourceDef.id]. kotatsu stores `Manga.url` = the title SLUG (not a path); this port
- * keeps that (publicUrl = `/title-detail/{slug}/`). `MangaChapter.url` = the translation id string
- * (reader path `/chapter-detail/{id}/`). The shared sealed [EngineConfig] intentionally models only
- * madara/mangareader and MUST NOT be modified here, so config is parsed from the [SourceDef.rawConfig]
- * escape-hatch map into the private [MangaBallConfig] below. Bodies are parsed with [org.json]/[Jsoup]
- * directly; [EngineContext.http] remains the sole network surface.
- * ---------------------------------------------------------------------------------------------
+ * IMAGES: the reader `pages` come back as ABSOLUTE urls on a rotating storage CDN that gates on the
+ * site `Referer`; that Referer is attached to every [MangaPage] via [MangaPage.headers] so the core
+ * downloader sends it. Covers come as `image.cover.path` (relative) resolved against the configurable
+ * [MangaBallConfig.coverCdnBase]; the cover host fingerprints clients, so covers are best-effort and
+ * the base is a config knob so it can be repointed without an engine rebuild.
+ *
+ * DOMAIN-MODEL / CONFIG ASSUMPTIONS: canonical `app.nyora.core.model` types, String ids, `List`/`Set`
+ * collections, `uploadDate` = epoch millis, `source` = [SourceDef.id]. [Manga.url] holds the raw title
+ * id (re-read in getDetails); [MangaChapter.url] holds the chapter id (re-read in getPageList). The
+ * shared sealed [EngineConfig] is intentionally NOT extended; config comes from the [SourceDef.rawConfig]
+ * escape-hatch map into [MangaBallConfig]. Bodies are parsed with [org.json]; [EngineContext.http] is
+ * the sole network surface.
  */
 class MangaBallEngine(
 	override val source: SourceDef,
@@ -70,22 +63,32 @@ class MangaBallEngine(
 	private val baseUrl: String
 		get() = "https://$domain"
 
-	/** The site translation-language codes for this variant (kotatsu `siteLanguages`). */
-	private val siteLanguages: Set<String> = cfg.siteLanguages
+	/** JSON API base, e.g. `https://api.mangaball.com/api/v1`. */
+	private val apiBase: String
+		get() = "https://${cfg.apiHost}/api/v1"
 
-	/** Cached CSRF token scraped from `<meta name="csrf-token">`; refreshed on demand / on 403. */
-	private var csrfToken: String? = null
+	/** The single translation-language code threaded into the browse + chapter filters. */
+	/** First configured language, normalized to the API's code (jp->ja, kr->ko, zh*->cn). */
+	private val siteLanguage: String
+		get() {
+			val raw = cfg.siteLanguages.firstOrNull()?.takeIf { it.isNotBlank() } ?: "en"
+			return LANG_MAP[raw.lowercase(Locale.ROOT)] ?: raw
+		}
 
-	private val chapterDateFormat = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.ROOT)
+	private val isoDateFormat: SimpleDateFormat
+		get() = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss", Locale.ENGLISH).apply {
+			timeZone = TimeZone.getTimeZone("UTC")
+		}
 
 	// -----------------------------------------------------------------------------------------
-	// Capabilities / sort orders (kotatsu availableSortOrders + filterCapabilities)
+	// Capabilities / sort orders
 	// -----------------------------------------------------------------------------------------
 
 	override val availableSortOrders: Set<SortOrder> = linkedSetOf(
 		SortOrder.UPDATED,
 		SortOrder.POPULARITY,
 		SortOrder.NEWEST,
+		SortOrder.RATING,
 		SortOrder.ALPHABETICAL,
 		SortOrder.ALPHABETICAL_DESC,
 		SortOrder.RELEVANCE,
@@ -93,38 +96,27 @@ class MangaBallEngine(
 
 	override val capabilities: FilterCapabilities = FilterCapabilities(
 		multipleTags = true,
-		tagsExclusion = true,
+		tagsExclusion = false,
 		search = true,
 		searchWithFilters = true,
-		year = true,
+		year = false,
 		authorSearch = false,
 	)
 
 	// -----------------------------------------------------------------------------------------
-	// Listing (kotatsu getListPage). The contract hands 0-indexed pages; kotatsu paginator is
-	// 1-based (pageSize=20), so kPage = page + 1.
+	// Listing: getPopular / getLatest / search (all funnel to the search-advanced endpoint)
 	// -----------------------------------------------------------------------------------------
 
 	override suspend fun getPopular(page: Int): List<Manga> =
-		advancedSearch(page + 1, SortOrder.POPULARITY, MangaListFilter.EMPTY)
+		listPage(page, "views_total", null, MangaListFilter.EMPTY)
 
 	override suspend fun getLatest(page: Int): List<Manga> =
-		advancedSearch(page + 1, SortOrder.UPDATED, MangaListFilter.EMPTY)
+		listPage(page, "lastupdate", null, MangaListFilter.EMPTY)
 
 	override suspend fun search(page: Int, query: String?, filter: MangaListFilter): List<Manga> {
-		val kPage = page + 1
 		val q = (query?.takeIf { it.isNotEmpty() } ?: filter.query)?.trim().orEmpty()
-		// kotatsu: a bare URL query on the first page resolves straight to a details lookup.
-		if (kPage == 1 && q.startsWith("http")) {
-			return resolveSearchUrl(q)
-		}
-		val order = SortOrder.UPDATED
-		val isQueryOnly = q.isNotEmpty() && !filter.hasNonSearchOptions()
-		return when {
-			isQueryOnly && kPage == 1 -> smartSearch(q)
-			isQueryOnly -> advancedSearch(kPage - 1, order, filter.withQuery(q))
-			else -> advancedSearch(kPage, order, filter.withQuery(q))
-		}
+		val sortBy = if (q.isNotEmpty()) "views_total" else sortParam(filter)
+		return listPage(page, sortBy, q.ifEmpty { null }, filter)
 	}
 
 	override suspend fun getAvailableTags(): Set<MangaTag> =
@@ -132,459 +124,209 @@ class MangaBallEngine(
 			MangaTag(title = it.title, key = it.id, source = source.id)
 		}
 
-	private suspend fun smartSearch(query: String): List<Manga> {
-		val json = postApiForm(
-			"$baseUrl/api/v1/smart-search/search/",
-			mapOf("search_input" to query),
-		)
-		val mangaArray = json.optJSONObject("data")?.optJSONArray("manga") ?: return emptyList()
-		val out = ArrayList<Manga>(mangaArray.length())
-		for (i in 0 until mangaArray.length()) {
-			val item = mangaArray.getJSONObject(i)
-			val slug = extractSlug(item.getString("url"))
-			out.add(stubManga(slug, item.getString("title"), item.optString("img").nullIfEmpty()))
+	private fun sortParam(filter: MangaListFilter): String = "lastupdate"
+
+	/** The contract hands 0-indexed pages; the API paginator is 1-based (page = contractPage + 1). */
+	private suspend fun listPage(
+		page: Int,
+		sortBy: String,
+		keyword: String?,
+		filter: MangaListFilter,
+	): List<Manga> {
+		val url = buildString {
+			append(apiBase).append("/title/search-advanced")
+			append("?sort_by=").append(sortBy)
+			append("&sort_order=desc")
+			append("&adult_mode=no_18")
+			append("&tag_mode=AND")
+			append("&page=").append((page + 1).toString())
+			append("&limit=").append(cfg.pageSize.toString())
+			append("&user_id=").append(cfg.userId.enc())
+			append("&translated_language=").append(siteLanguage.enc())
+			if (!keyword.isNullOrEmpty()) append("&keyword=").append(keyword.enc())
+			val includeIds = filter.tags.mapNotNull { it.key.takeIf { k -> k.isNotBlank() } }
+			if (includeIds.isNotEmpty()) append("&included_tags=").append(includeIds.joinToString(",").enc())
 		}
-		return out
+		val data = getJson(url).optJSONArray("data") ?: return emptyList()
+		return (0 until data.length()).mapNotNull { i -> parseManga(data.optJSONObject(i) ?: return@mapNotNull null) }
 	}
 
-	private suspend fun advancedSearch(page: Int, order: SortOrder, filter: MangaListFilter): List<Manga> {
-		if (page < 1) return emptyList()
-		val json = postApiBody(
-			"$baseUrl/api/v1/title/search-advanced/",
-			buildAdvancedPayload(page, order, filter),
-		)
-		val data = json.optJSONArray("data") ?: return emptyList()
-		val out = ArrayList<Manga>(data.length())
-		for (i in 0 until data.length()) {
-			val item = data.getJSONObject(i)
-			val slug = extractSlug(item.getString("url"))
-			out.add(stubManga(slug, item.getString("name"), item.optString("cover").nullIfEmpty()))
-		}
-		return out
-	}
-
-	private fun buildAdvancedPayload(page: Int, order: SortOrder, filter: MangaListFilter): String {
-		val includedTags = LinkedHashSet<String>()
-		filter.tags.forEach { includedTags += it.key }
-		filter.types.firstOrNull()?.let { type ->
-			TYPE_TAG_IDS[type]?.let { includedTags += it }
-		}
-
-		val parts = ArrayList<String>()
-		fun add(key: String, value: String) = parts.add("${key.urlEncoded()}=${value.urlEncoded()}")
-
-		add("search_input", filter.query?.trim().orEmpty())
-		add("filters[sort]", sortValue(order))
-		add("filters[page]", page.toString())
-		includedTags.forEach { add("filters[tag_included_ids][]", it) }
-		add("filters[tag_included_mode]", "and")
-		filter.tagsExclude.forEach { add("filters[tag_excluded_ids][]", it.key) }
-		add("filters[tag_excluded_mode]", "or")
-		add("filters[contentRating]", "any")
-		// Nyora's MangaListFilter has no demographic dimension → always "any" (kotatsu maps a
-		// single Demographic; absent here it collapses to the same "any" default).
-		add("filters[demographic]", "any")
-		add("filters[person]", "any")
-		add("filters[publicationYear]", filter.year.takeIf { it > 0 }?.toString().orEmpty())
-		add("filters[publicationStatus]", stateValue(filter.states.firstOrNull()))
-		siteLanguages.forEach { add("filters[translatedLanguage][]", it) }
-
-		return parts.joinToString("&")
-	}
-
-	// -----------------------------------------------------------------------------------------
-	// Details + chapters (kotatsu getDetails + getChapterList)
-	// -----------------------------------------------------------------------------------------
-
-	override suspend fun getDetails(manga: Manga): Manga {
-		val doc = fetchDoc(getMangaUrl(manga.url))
-		updateCsrf(doc)
-
-		val tags = LinkedHashSet<MangaTag>()
-		for (tag in doc.select("#comicDetail span[data-tag-id]")) {
-			tags.add(
-				MangaTag(
-					key = tag.attr("data-tag-id"),
-					title = tag.ownText().trim(),
-					source = source.id,
-				),
-			)
-		}
-		val altTitles = doc.select("div.alternate-name-container").text()
-			.split('/')
-			.mapNotNull { it.trim().nullIfEmpty() }
-			.toCollection(LinkedHashSet())
-		val authors = doc.select("#comicDetail span[data-person-id]")
-			.mapNotNull { it.text().trim().nullIfEmpty() }
-			.toCollection(LinkedHashSet())
-		val status = when (doc.selectFirst("span.badge-status")?.text()?.trim()) {
-			"Ongoing" -> MangaState.ONGOING
-			"Completed" -> MangaState.FINISHED
-			"Hiatus" -> MangaState.PAUSED
-			"Cancelled" -> MangaState.ABANDONED
-			else -> null
-		}
-		val title = doc.selectFirst("#comicDetail h6")?.ownText()?.trim()?.nullIfEmpty() ?: manga.title
-		val cover = doc.selectFirst("img.featured-cover")?.absUrl("src")?.nullIfEmpty() ?: manga.coverUrl
-		val description = doc.selectFirst("#descriptionContent p")?.wholeText()?.trim()?.nullIfEmpty()
-		// kotatsu MangaBall derives ADULT strictly from the adult-tag set; it never consults an
-		// nsfw source flag, so neither do we (byte/parse parity — contentRating is otherwise the
-		// seeded value, which kotatsu seeds as null everywhere).
-		val contentRating = when {
-			tags.any { it.title in ADULT_TAG_TITLES } -> ContentRating.ADULT
-			else -> manga.contentRating
-		}
-
-		return manga.copy(
-			title = title,
-			altTitles = if (altTitles.isEmpty()) manga.altTitles else altTitles,
-			publicUrl = getMangaUrl(manga.url),
-			coverUrl = cover,
-			largeCoverUrl = cover,
-			// kotatsu unconditionally assigns the freshly-parsed tags/authors (even when empty);
-			// do NOT fall back to the seed values or details-refresh would keep stale data.
-			tags = tags,
-			state = status,
-			authors = authors,
-			description = description,
-			chapters = getChapterList(manga.url),
-			contentRating = contentRating,
+	private fun parseManga(obj: JSONObject): Manga {
+		val id = obj.optString("id").ifEmpty { obj.optString("_id") }
+		val slug = obj.optString("slug")
+		val name = obj.optString("name").ifEmpty { obj.optString("title", id) }
+		val altTitles = obj.optJSONArray("alternateName").toStringList().filter { it.isNotBlank() && it != name }
+		val nsfw = obj.optBoolean("is18plus") || obj.optBoolean("is_manhwa18") || obj.optBoolean("is_manhwah")
+		return Manga(
+			id = id,
+			title = name,
+			altTitles = altTitles,
+			url = id,
+			publicUrl = if (slug.isNotEmpty()) "$baseUrl/title-detail/$id-$slug" else "$baseUrl/title-detail/$id",
+			isNsfw = nsfw,
+			contentRating = if (nsfw) ContentRating.ADULT else ContentRating.SAFE,
+			coverUrl = resolveCover(obj.optJSONObject("image")),
+			source = source.id,
 		)
 	}
 
-	private suspend fun getChapterList(mangaSlug: String): List<MangaChapter> {
-		val titleId = mangaSlug.substringAfterLast('-')
-		val json = postApiForm(
-			"$baseUrl/api/v1/chapter/chapter-listing-by-title-id/",
-			mapOf("title_id" to titleId),
-		)
-		val containers = json.optJSONArray("ALL_CHAPTERS") ?: return emptyList()
-		val chapterCandidates = ArrayList<ChapterCandidate>(containers.length())
-		for (i in 0 until containers.length()) {
-			val container = containers.getJSONObject(i)
-			val number = container.optDouble("number_float", 0.0).toFloat()
-			val translations = container.optJSONArray("translations") ?: continue
-			for (j in 0 until translations.length()) {
-				val translation = translations.getJSONObject(j)
-				val language = translation.optString("language")
-				if (language !in siteLanguages) continue
-				val group = translation.optJSONObject("group")
-				val groupId = group?.optString("_id").orEmpty()
-				val groupName = group?.optString("name").orEmpty().trim()
-				val scanlator = buildString {
-					append(groupName)
-					if (!GROUP_ID_REGEX.matches(groupId)) {
-						append(" (")
-						append(groupId)
-						append(')')
-					}
-				}.nullIfEmpty()
-				val volume = translation.optInt("volume", 0)
-				val translationName = translation.optString("name").trim()
-				val numberText = number.toString().removeSuffix(".0")
-				val chapterId = translation.getString("id")
-				val chapter = MangaChapter(
-					id = chapterId,
-					title = buildChapterTitle(numberText, volume, translationName),
-					number = number,
-					volume = volume,
-					url = chapterId,
-					scanlator = scanlator,
-					uploadDate = chapterDateFormat.parseSafe(translation.optString("date")),
-					branch = language.takeIf { siteLanguages.size > 1 },
-					source = source.id,
-				)
-				chapterCandidates += ChapterCandidate(language = language, chapter = chapter)
-			}
+	/** Covers: `image.cover.path` against the configurable CDN base, else the external mangaupdates url. */
+	private fun resolveCover(image: JSONObject?): String? {
+		if (image == null) return null
+		val path = image.optJSONObject("cover")?.optString("path").orEmpty()
+		if (path.isNotEmpty()) {
+			val base = cfg.coverCdnBase.trimEnd('/')
+			return "$base/$path"
 		}
-		val scanlatorCounts = chapterCandidates.groupingBy {
-			"${it.language}|${it.chapter.scanlator.orEmpty()}"
-		}.eachCount()
-		return chapterCandidates
-			.groupBy { "${it.language}|${it.chapter.number}" }
-			.values
-			.mapNotNull { candidates ->
-				candidates.maxWithOrNull { left, right ->
-					compareChapterCandidates(left, right, scanlatorCounts)
-				}?.chapter
-			}
-			.sortedWith(
-				compareBy<MangaChapter> { it.number }
-					.thenBy { if (it.volume > 0) 1 else 0 }
-					.thenBy { it.uploadDate }
-					.thenBy { it.branch.orEmpty() }
-					.thenBy { it.title.orEmpty() },
-			)
-	}
-
-	private fun buildChapterTitle(numberText: String, volume: Int, rawName: String): String {
-		val baseTitle = buildString {
-			if (volume > 0) {
-				append("Vol. ")
-				append(volume)
-				append(' ')
-			}
-			append("Chapter ")
-			append(numberText)
-		}
-		val name = rawName.trim()
-		if (name.isEmpty()) return baseTitle
-		val compactName = name.replace(Regex("\\s+"), " ")
-		val chapterPrefixRegex = Regex("^(Vol\\.?\\s*\\d+\\s+)?Ch(?:apter)?\\.?\\s*", RegexOption.IGNORE_CASE)
-		val normalized = chapterPrefixRegex.find(compactName)?.let { match ->
-			val volumePrefix = match.groups[1]?.value?.trim().orEmpty()
-			buildString {
-				if (volumePrefix.isNotEmpty()) {
-					append(volumePrefix.replaceFirst(Regex("(?i)^vol\\.?"), "Vol."))
-					append(' ')
-				}
-				append("Chapter ")
-				append(compactName.removeRange(match.range))
-			}
-		}?.trim() ?: compactName.trim()
-		return if (normalized.startsWith("Chapter $numberText", ignoreCase = true) ||
-			normalized.startsWith("Vol. $volume Chapter $numberText", ignoreCase = true)
-		) {
-			normalized
-		} else {
-			"$baseTitle: $normalized"
-		}
-	}
-
-	private fun compareChapterCandidates(
-		left: ChapterCandidate,
-		right: ChapterCandidate,
-		scanlatorCounts: Map<String, Int>,
-	): Int {
-		val leftChapter = left.chapter
-		val rightChapter = right.chapter
-		val leftScore = scanlatorCounts["${left.language}|${leftChapter.scanlator.orEmpty()}"] ?: 0
-		val rightScore = scanlatorCounts["${right.language}|${rightChapter.scanlator.orEmpty()}"] ?: 0
-		if (leftScore != rightScore) return leftScore.compareTo(rightScore)
-		if ((leftChapter.volume > 0) != (rightChapter.volume > 0)) {
-			return if (leftChapter.volume == 0) 1 else -1
-		}
-		val leftTitle = leftChapter.title.orEmpty()
-		val rightTitle = rightChapter.title.orEmpty()
-		if (leftTitle.length != rightTitle.length) return rightTitle.length.compareTo(leftTitle.length)
-		if (leftChapter.uploadDate != rightChapter.uploadDate) {
-			return leftChapter.uploadDate.compareTo(rightChapter.uploadDate)
-		}
-		return rightChapter.id.compareTo(leftChapter.id)
-	}
-
-	// -----------------------------------------------------------------------------------------
-	// Pages (kotatsu getPages — the inline `const chapterImages = JSON.parse(`[…]`)` reader)
-	// -----------------------------------------------------------------------------------------
-
-	override suspend fun getPageList(chapter: MangaChapter): List<MangaPage> {
-		val doc = fetchDoc(getChapterUrl(chapter))
-		updateCsrf(doc)
-		val script = doc.select("script")
-			.firstOrNull { it.data().contains("chapterImages") }
-			?.data()
-			.orEmpty()
-		val rawImages = CHAPTER_IMAGES_REGEX.find(script)?.groupValues?.getOrNull(1).orEmpty()
-		if (rawImages.isEmpty()) return emptyList()
-		val images = JSONArray(rawImages)
-		val out = ArrayList<MangaPage>(images.length())
-		for (i in 0 until images.length()) {
-			val imageUrl = images.getString(i)
-			out.add(MangaPage(url = imageUrl, id = imageUrl, preview = null, source = source.id))
-		}
-		return out
-	}
-
-	// The reader's chapterImages are already-absolute CDN urls; there is NO host rewrite (the
-	// kotatsu interceptor only adds a Referer to the image request, which cannot be attached here).
-	override suspend fun getPageImageUrl(page: MangaPage): String = page.url
-
-	// -----------------------------------------------------------------------------------------
-	// Link resolution (kotatsu resolveLink / resolveSearchUrl)
-	// -----------------------------------------------------------------------------------------
-
-	private suspend fun resolveSearchUrl(query: String): List<Manga> {
-		val slug = when (pathSegment(query, 0)) {
-			"title-detail" -> pathSegment(query, 1)
-			"chapter-detail" -> resolveChapterSlug(query)
-			else -> null
-		} ?: return emptyList()
-		return listOf(getDetails(stubManga(slug, slugToTitle(slug), null)))
-	}
-
-	private suspend fun resolveChapterSlug(chapterUrl: String): String? {
-		val doc = fetchDoc(chapterUrl)
-		updateCsrf(doc)
-		val yoastRaw = doc.selectFirst("script.yoast-schema-graph")?.data()?.nullIfEmpty() ?: return null
-		val graph = runCatching { JSONObject(yoastRaw).optJSONArray("@graph") }.getOrNull() ?: return null
-		for (i in 0 until graph.length()) {
-			val item = graph.getJSONObject(i)
-			if (item.optString("@type") == "WebPage") {
-				val url = item.optString("url").nullIfEmpty() ?: continue
-				return pathSegment(url, 1)
-			}
-		}
+		image.optString("cdn_mangaupdates").takeIf { it.startsWith("http") }?.let { return it }
+		image.optString("file").takeIf { it.startsWith("http") }?.let { return it }
 		return null
 	}
 
 	// -----------------------------------------------------------------------------------------
-	// Networking + the inlined interceptor behavior (Referer / adult cookie / CSRF)
+	// Details + chapters
 	// -----------------------------------------------------------------------------------------
 
-	/** Base headers every request carries: Referer + the adult-content cookie. */
-	private fun baseHeaders(): MutableMap<String, String> {
-		val h = HashMap<String, String>()
-		h["Referer"] = "$baseUrl/"
-		h["Cookie"] = "show18PlusContent=${cfg.showSuspiciousContent}"
-		cfg.userAgent?.let { h["User-Agent"] = it }
-		return h
-	}
+	override suspend fun getDetails(manga: Manga): Manga {
+		val titleId = manga.url.ifEmpty { manga.id }
+		val data = getJson("$apiBase/title/detail/${titleId.enc()}").optJSONObject("data")
+			?: return manga.copy(chapters = fetchChapters(titleId))
 
-	private suspend fun fetchDoc(url: String): Document {
-		val resp = ctx.http(HttpRequest(url = url, method = "GET", headers = baseHeaders()))
-		return Jsoup.parse(resp.body, resp.url)
-	}
+		val name = data.optString("name").ifEmpty { manga.title }
+		val description = data.optString("description").takeIf { it.isNotEmpty() }
+		val authorsArr = data.optJSONArray("author")
+		val authors = when {
+			authorsArr != null -> authorsArr.toStringList()
+			data.optString("author").isNotEmpty() -> listOf(data.optString("author"))
+			else -> emptyList()
+		}.filter { it.isNotBlank() }
 
-	/** Lazily obtain the CSRF token (kotatsu getCsrf/refreshCsrf), scraping the homepage meta tag. */
-	private suspend fun getCsrf(): String {
-		csrfToken?.takeIf { it.isNotEmpty() }?.let { return it }
-		refreshCsrf()
-		return csrfToken ?: error("CSRF token not found")
-	}
-
-	private suspend fun refreshCsrf() {
-		updateCsrf(fetchDoc("$baseUrl/"))
-	}
-
-	private fun updateCsrf(document: Document) {
-		document.selectFirst("meta[name=csrf-token]")?.attr("content")?.trim()?.nullIfEmpty()?.let {
-			csrfToken = it
+		val tags = data.optJSONArray("tags").let { arr ->
+			if (arr == null) emptyList() else (0 until arr.length()).mapNotNull { i ->
+				val t = arr.optJSONObject(i) ?: return@mapNotNull null
+				val key = t.optString("id").ifEmpty { t.optString("_id") }
+				val title = t.optString("name").ifEmpty { t.optString("title") }
+				if (title.isEmpty()) null else MangaTag(title = title, key = key, source = source.id)
+			}
 		}
-	}
 
-	private fun apiHeaders(csrf: String): MutableMap<String, String> = baseHeaders().apply {
-		put("X-Requested-With", "XMLHttpRequest")
-		put("X-CSRF-TOKEN", csrf)
-	}
+		val state = when (data.optString("status").lowercase(Locale.ROOT)) {
+			"ongoing", "releasing", "publishing" -> MangaState.ONGOING
+			"completed", "finished", "complete" -> MangaState.FINISHED
+			"hiatus", "paused" -> MangaState.PAUSED
+			"cancelled", "canceled", "dropped" -> MangaState.ABANDONED
+			else -> null
+		}
+		val nsfw = data.optBoolean("is18plus") || data.optBoolean("is_manhwa18") || data.optBoolean("is_manhwah") || manga.isNsfw
 
-	/** POST a form map to the JSON API; refresh CSRF + retry once on 403 (kotatsu postApi). */
-	private suspend fun postApiForm(url: String, form: Map<String, String>): JSONObject {
-		var resp = ctx.http(
-			HttpRequest(url = url, method = "POST", headers = apiHeaders(getCsrf()), form = form),
+		return manga.copy(
+			title = name,
+			altTitles = data.optJSONArray("alternateName").toStringList().filter { it.isNotBlank() && it != name }.ifEmpty { manga.altTitles },
+			description = description,
+			coverUrl = resolveCover(data.optJSONObject("image")) ?: manga.coverUrl,
+			tags = tags.ifEmpty { manga.tags },
+			authors = authors,
+			state = state,
+			isNsfw = nsfw,
+			contentRating = if (nsfw) ContentRating.ADULT else ContentRating.SAFE,
+			chapters = fetchChapters(titleId),
 		)
-		if (resp.code == 403) {
-			refreshCsrf()
-			resp = ctx.http(
-				HttpRequest(url = url, method = "POST", headers = apiHeaders(getCsrf()), form = form),
+	}
+
+	/**
+	 * All chapters for the configured language in one call (`limit=1000`); grouped by chapter_number,
+	 * ascending. Duplicate numbers (same chapter from different scan groups) are collapsed to the first.
+	 */
+	private suspend fun fetchChapters(titleId: String): List<MangaChapter> {
+		val url = buildString {
+			append(apiBase).append("/title/chapter-listing")
+			append("?title_id=").append(titleId.enc())
+			append("&page=1&limit=1000&group_by=chapter_number&sort_order=asc")
+			append("&language=").append(siteLanguage.enc())
+			append("&search=&user_id=")
+		}
+		val data = getJson(url).optJSONArray("data") ?: return emptyList()
+		val seen = HashSet<Float>()
+		val out = ArrayList<MangaChapter>(data.length())
+		for (i in 0 until data.length()) {
+			val c = data.optJSONObject(i) ?: continue
+			val chId = c.optString("id").ifEmpty { c.optString("_id") }
+			if (chId.isEmpty()) continue
+			val number = c.optDouble("number", 0.0).toFloat().let { if (it.isFinite()) it else 0f }
+			if (!seen.add(number)) continue
+			out += MangaChapter(
+				id = chId,
+				title = c.optString("name").takeIf { it.isNotEmpty() },
+				number = number,
+				volume = c.optInt("volume", 0),
+				url = chId,
+				scanlator = c.optString("site").takeIf { it.isNotEmpty() } ?: c.optString("group").takeIf { it.isNotEmpty() },
+				uploadDate = parseDate(c.opt("created_at")),
+				source = source.id,
 			)
 		}
+		return out.sortedBy { it.number }
+	}
+
+	private fun parseDate(raw: Any?): Long = when (raw) {
+		is Number -> raw.toLong().let { if (it < 1_000_000_000_000L) it * 1000L else it }
+		is String -> if (raw.isEmpty()) 0L else runCatching {
+			isoDateFormat.parse(raw.substringBefore('.').removeSuffix("Z"))?.time ?: 0L
+		}.getOrDefault(0L)
+		else -> 0L
+	}
+
+	// -----------------------------------------------------------------------------------------
+	// Pages
+	// -----------------------------------------------------------------------------------------
+
+	override suspend fun getPageList(chapter: MangaChapter): List<MangaPage> {
+		val chId = chapter.url.ifEmpty { chapter.id }
+		val chapterObj = getJson("$apiBase/chapter-detail?chapter_id=${chId.enc()}")
+			.optJSONObject("data")?.optJSONObject("chapter") ?: return emptyList()
+		val pages = chapterObj.optJSONArray("pages") ?: return emptyList()
+		val headers = mapOf("Referer" to "$baseUrl/")
+		return (0 until pages.length()).mapNotNull { i ->
+			val u = pages.optString(i).takeIf { it.isNotEmpty() } ?: return@mapNotNull null
+			MangaPage(url = u, id = u, source = source.id, headers = headers)
+		}
+	}
+
+	// Reader page urls are already absolute; the Referer rides along via MangaPage.headers.
+	override suspend fun getPageImageUrl(page: MangaPage): String = page.url
+
+	// -----------------------------------------------------------------------------------------
+	// Networking (JSON GET with site Referer + optional pinned UA)
+	// -----------------------------------------------------------------------------------------
+
+	private suspend fun getJson(url: String): JSONObject {
+		val headers = buildMap {
+			put("Accept", "application/json, text/plain, */*")
+			put("Referer", "$baseUrl/")
+			put("Origin", baseUrl)
+			cfg.userAgent?.let { put("User-Agent", it) }
+		}
+		val resp = ctx.http(HttpRequest(url = url, method = "GET", headers = headers))
 		return JSONObject(resp.body)
 	}
 
-	/** POST a raw url-encoded body to the JSON API; refresh CSRF + retry once on 403. */
-	private suspend fun postApiBody(url: String, payload: String): JSONObject {
-		fun headers(csrf: String) = apiHeaders(csrf).apply {
-			put("Content-Type", "application/x-www-form-urlencoded")
-		}
-		var resp = ctx.http(
-			HttpRequest(url = url, method = "POST", headers = headers(getCsrf()), body = payload),
-		)
-		if (resp.code == 403) {
-			refreshCsrf()
-			resp = ctx.http(
-				HttpRequest(url = url, method = "POST", headers = headers(getCsrf()), body = payload),
-			)
-		}
-		return JSONObject(resp.body)
+	private fun String.enc(): String = URLEncoder.encode(this, "UTF-8").replace("+", "%20")
+
+	private fun JSONArray?.toStringList(): List<String> {
+		if (this == null) return emptyList()
+		return (0 until length()).mapNotNull { i -> optString(i).takeIf { it.isNotEmpty() } }
 	}
-
-	// -----------------------------------------------------------------------------------------
-	// URL / model helpers (kotatsu getMangaUrl / getChapterUrl / seedManga / extractSlug)
-	// -----------------------------------------------------------------------------------------
-
-	private fun getMangaUrl(slug: String): String = "$baseUrl/title-detail/$slug/"
-
-	private fun getChapterUrl(chapter: MangaChapter): String = "$baseUrl/chapter-detail/${chapter.url}/"
-
-	private fun stubManga(slug: String, title: String, cover: String?): Manga = Manga(
-		id = slug,
-		title = title,
-		altTitles = emptyList(),
-		url = slug,
-		publicUrl = getMangaUrl(slug),
-		rating = Manga.RATING_UNKNOWN,
-		// kotatsu seeds contentRating = null in smartSearch/advancedSearch/seedManga (no nsfw flag);
-		// ADULT is only ever assigned later in getDetails from the adult-tag set.
-		contentRating = null,
-		coverUrl = cover,
-		tags = emptyList(),
-		state = null,
-		authors = emptyList(),
-		largeCoverUrl = null,
-		description = null,
-		chapters = null,
-		source = source.id,
-	)
-
-	private fun slugToTitle(slug: String): String =
-		slug.substringBeforeLast('-').replace('-', ' ').trim()
-
-	/** kotatsu extractSlug: the second path segment of the (absolute) title url. */
-	private fun extractSlug(url: String): String =
-		pathSegment(url, 1) ?: url.trim('/').substringAfterLast('/')
-
-	// -----------------------------------------------------------------------------------------
-	// Small self-contained utils (file-private; distinct names to avoid clashing with siblings)
-	// -----------------------------------------------------------------------------------------
-
-	private fun MangaListFilter.hasNonSearchOptions(): Boolean =
-		tags.isNotEmpty() || tagsExclude.isNotEmpty() || states.isNotEmpty() ||
-			types.isNotEmpty() || year > 0 || author != null
-
-	private fun MangaListFilter.withQuery(q: String): MangaListFilter = copy(query = q)
-
-	private fun sortValue(order: SortOrder): String = when (order) {
-		SortOrder.UPDATED -> "updated_chapters_desc"
-		SortOrder.POPULARITY -> "views_desc"
-		SortOrder.NEWEST -> "created_at_desc"
-		SortOrder.ALPHABETICAL -> "name_asc"
-		SortOrder.ALPHABETICAL_DESC -> "name_desc"
-		SortOrder.RELEVANCE -> "updated_chapters_desc"
-		else -> "updated_chapters_desc"
-	}
-
-	private fun stateValue(state: MangaState?): String = when (state) {
-		MangaState.ONGOING -> "ongoing"
-		MangaState.FINISHED -> "completed"
-		MangaState.PAUSED -> "hiatus"
-		MangaState.ABANDONED -> "cancelled"
-		else -> "any"
-	}
-
-	/** Extract the [index]-th path segment of an absolute-or-relative url, or null. */
-	private fun pathSegment(url: String, index: Int): String? {
-		val afterScheme = url.substringAfter("://", url)
-		val path = afterScheme.substringAfter('/', "").substringBefore('?').substringBefore('#')
-		val segments = path.split('/').filter { it.isNotEmpty() }
-		return segments.getOrNull(index)
-	}
-
-	private fun String.urlEncoded(): String = URLEncoder.encode(this, "UTF-8")
-
-	private fun String.nullIfEmpty(): String? = trim().takeIf { it.isNotEmpty() }
-
-	private fun SimpleDateFormat.parseSafe(text: String?): Long {
-		if (text.isNullOrEmpty()) return 0L
-		return runCatching { parse(text)?.time ?: 0L }.getOrDefault(0L)
-	}
-
-	private data class ChapterCandidate(
-		val language: String,
-		val chapter: MangaChapter,
-	)
 
 	private companion object {
 		private const val KEY_DOMAIN = "domain"
+
+		/** MangaBall's translation-language codes differ from the catalogue's: map the odd ones. */
+		private val LANG_MAP = mapOf(
+			"jp" to "ja",
+			"kr" to "ko",
+			"zh" to "cn", "zh-cn" to "cn", "zh-hk" to "cn",
+			"zh-mo" to "cn", "zh-sg" to "cn", "zh-tw" to "cn",
+		)
 
 		private val GROUP_ID_REGEX = Regex("[a-z0-9]{24}")
 		private val CHAPTER_IMAGES_REGEX = Regex("""const\s+chapterImages\s*=\s*JSON\.parse\(`([^`]+)`\)""")
@@ -714,6 +456,10 @@ data class MangaBallConfig(
 	val siteLanguages: Set<String> = setOf("en"),
 	val showSuspiciousContent: Boolean = false,
 	val userAgent: String? = null,
+	val apiHost: String = "api.mangaball.com",
+	val coverCdnBase: String = "https://bulbasaur.poke-black-and-white.net/covers/",
+	val userId: String = "demo_user",
+	val pageSize: Int = 24,
 ) {
 	companion object {
 		fun fromRawConfig(raw: Map<String, Any?>): MangaBallConfig {
@@ -740,6 +486,15 @@ data class MangaBallConfig(
 				siteLanguages = langs,
 				showSuspiciousContent = showSuspicious,
 				userAgent = ua,
+				apiHost = (raw["apiHost"] as? String)?.takeIf { it.isNotBlank() } ?: "api.mangaball.com",
+				coverCdnBase = (raw["coverCdnBase"] as? String)?.takeIf { it.isNotBlank() }
+					?: "https://bulbasaur.poke-black-and-white.net/covers/",
+				userId = (raw["userId"] as? String)?.takeIf { it.isNotBlank() } ?: "demo_user",
+				pageSize = when (val v = raw["pageSize"]) {
+					is Number -> v.toInt().takeIf { it > 0 } ?: 24
+					is String -> v.toIntOrNull()?.takeIf { it > 0 } ?: 24
+					else -> 24
+				},
 			)
 		}
 	}

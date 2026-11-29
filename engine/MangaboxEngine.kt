@@ -11,6 +11,7 @@ import app.nyora.core.model.SortOrder
 import org.jsoup.Jsoup
 import org.jsoup.nodes.Document
 import org.jsoup.nodes.Element
+import org.json.JSONObject
 import java.net.URLEncoder
 import java.text.SimpleDateFormat
 import java.util.Calendar
@@ -211,7 +212,7 @@ class MangaboxEngine(
 		val fullUrl = manga.url.toAbsoluteUrl(domain)
 		val doc = fetchDoc(fullUrl)
 
-		val chapters = getChapters(doc)
+		val chapters = getChaptersFromApi(doc) ?: getChapters(doc)
 
 		val desc = doc.selectFirst(cfg.selectDesc)?.html()
 		val stateText = doc.select(cfg.selectState).text().lowercase()
@@ -242,6 +243,52 @@ class MangaboxEngine(
 			chapters = chapters,
 			contentRating = if (source.nsfw) ContentRating.ADULT else ContentRating.SAFE,
 		)
+	}
+
+	/**
+	 * API-chapter escape hatch for Mangabox sites that serve the chapter list as JSON instead of static
+	 * markup (e.g. Manganato.gg). The detail page then ships only a `[data-api-url][data-chapter-url-template]`
+	 * placeholder carrying the comic slug + endpoint; the endpoint returns
+	 * `{data:{chapters:[{chapter_slug, chapter_name, chapter_num, updated_at}]}}`. Returns null when no
+	 * such placeholder exists, so static Mangabox sites keep the HTML [getChapters] path unchanged.
+	 */
+	private suspend fun getChaptersFromApi(doc: Document): List<MangaChapter>? {
+		val container = doc.selectFirst("[data-api-url][data-chapter-url-template]") ?: return null
+		val comicSlug = container.attr("data-comic-slug").trim().takeIf { it.isNotEmpty() } ?: return null
+		val apiUrl = container.attr("data-api-url").replace("__SLUG__", comicSlug).trim()
+		if (apiUrl.isEmpty()) return null
+		val headers = linkedMapOf(
+			"Referer" to "https://$domain/",
+			"Accept" to "application/json, text/plain, */*",
+			"Accept-Language" to "en-US,en;q=0.9",
+		)
+		ctx.prefs.getString(KEY_UA)?.takeIf { it.isNotBlank() }?.let { headers["User-Agent"] = it }
+		val resp = ctx.http(HttpRequest(url = apiUrl.toAbsoluteUrl(domain), method = "GET", headers = headers))
+		val arr = JSONObject(resp.body).optJSONObject("data")?.optJSONArray("chapters") ?: return emptyList()
+		val df = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss", Locale.ROOT)
+		val out = ArrayList<MangaChapter>(arr.length())
+		for (idx in 0 until arr.length()) {
+			val o = arr.optJSONObject(idx) ?: continue
+			val slug = o.optString("chapter_slug").trim().takeIf { it.isNotEmpty() } ?: continue
+			val url = "/manga/$comicSlug/$slug"
+			val num = o.optDouble("chapter_num", Double.NaN)
+			val dateRaw = o.optString("updated_at").substringBefore('.').removeSuffix("Z")
+			out.add(
+				MangaChapter(
+					id = url,
+					title = o.optString("chapter_name").ifBlank { slug },
+					number = if (num.isNaN()) 0f else num.toFloat(),
+					volume = 0,
+					url = url,
+					scanlator = null,
+					uploadDate = runCatching { df.parse(dateRaw)?.time ?: 0L }.getOrDefault(0L),
+					branch = null,
+					source = source.id,
+				),
+			)
+		}
+		// The API returns newest-first; present oldest-first (ascending number) like the HTML path.
+		return out.sortedBy { it.number }
 	}
 
 	/** kotatsu `getChapters`: mapChapters(reversed = true) -> oldest chapter is number 1. */

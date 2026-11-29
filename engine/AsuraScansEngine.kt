@@ -26,7 +26,7 @@ import java.util.TreeMap
  *
  * WHY A DEDICATED ENGINE (not Madara / MangaReader): AsuraScans is neither WordPress theme. Its
  * browse page is a server-rendered `#series-grid` of `.series-card`s reached via a REST-ish
- * `GET /browse?page=&search=&genres=&status=&types=&sort=` grammar; the reader page ships its image
+ * `GET /browse?page=&q=&genres=&status=&type=&sort=&order=` grammar; the reader page ships its image
  * list as **Next.js flight data** — either inline in an `astro-island[component-url*='ChapterReader']`
  * `props` blob, or streamed across many `self.__next_f.push([...])` script chunks whose concatenated
  * text carries per-image `{ "order": N, "url": "…" }` records. None of that is expressible through
@@ -102,6 +102,14 @@ class AsuraScansEngine(
 		searchWithFilters = true,
 	)
 
+	override val advancedFilterOptions: Map<String, List<String>>
+		get() = linkedMapOf(
+			"Sort" to availableSortOrders.map { it.name },
+			"Tags" to emptyList(),
+			"State" to listOf("ONGOING", "FINISHED", "ABANDONED", "PAUSED"),
+			"Type" to listOf("MANGA", "MANHWA", "MANHUA"),
+		)
+
 	// -----------------------------------------------------------------------------------------
 	// Listing (kotatsu getListPage): getPopular / getLatest / search all funnel through listPage
 	// -----------------------------------------------------------------------------------------
@@ -113,16 +121,15 @@ class AsuraScansEngine(
 		listPage(page, SortOrder.UPDATED, query = null, filter = MangaListFilter.EMPTY)
 
 	override suspend fun search(page: Int, query: String?, filter: MangaListFilter): List<Manga> {
-		val order = cfg.defaultSortOrder ?: SortOrder.UPDATED
+		val order = filter.sortOrder?.takeIf { it in availableSortOrders }
+			?: cfg.defaultSortOrder ?: SortOrder.UPDATED
 		val effectiveQuery = query?.takeIf { it.isNotBlank() } ?: filter.query
 		return listPage(page, order, effectiveQuery, filter)
 	}
 
 	/**
-	 * Faithful port of kotatsu `getListPage`:
-	 * `GET https://{domain}{browsePath}?page={p}&search={q}&genres={csv}&status={s}&types={t}&sort={o}`.
-	 * kotatsu always appends `sort` (empty string for UPDATED); search/genres/status/types are
-	 * conditional. PagedMangaParser's paginator is 1-based, so the API page is `page + 1`.
+	 * The browse page accepts separate sort field/direction and genre slugs.
+	 * Page numbers are one-based on the source and zero-based in the engine.
 	 */
 	private suspend fun listPage(
 		page: Int,
@@ -136,7 +143,7 @@ class AsuraScansEngine(
 			append("?page=").append(apiPage.toString())
 
 			if (!query.isNullOrBlank()) {
-				append("&search=").append(query.urlEncoded())
+				append("&q=").append(query.urlEncoded())
 			}
 
 			if (filter.tags.isNotEmpty()) {
@@ -158,7 +165,7 @@ class AsuraScansEngine(
 			// Compare content types by enum NAME so the engine stays agnostic of the core model's
 			// ContentType identity (mirrors MangaReaderEngine).
 			filter.types.oneOrThrowIfMany()?.let {
-				append("&types=").append(
+				append("&type=").append(
 					when (it.name) {
 						"MANGA" -> "manga"
 						"MANHWA" -> "manhwa"
@@ -171,13 +178,14 @@ class AsuraScansEngine(
 			append("&sort=").append(
 				when (order) {
 					SortOrder.RATING -> "rating"
-					SortOrder.UPDATED -> ""
+					SortOrder.UPDATED -> "update"
 					SortOrder.POPULARITY -> "popular"
-					SortOrder.ALPHABETICAL_DESC -> "desc"
-					SortOrder.ALPHABETICAL -> "asc"
+					SortOrder.ALPHABETICAL_DESC -> "name"
+					SortOrder.ALPHABETICAL -> "name"
 					else -> "update"
 				},
 			)
+			append("&order=").append(if (order == SortOrder.ALPHABETICAL) "asc" else "desc")
 		}
 		return parseMangaList(fetchDoc(url))
 	}
@@ -224,7 +232,25 @@ class AsuraScansEngine(
 		availableTags.associateBy { it.title.lowercase(Locale.ENGLISH) }
 	}
 
-	override suspend fun getAvailableTags(): Set<MangaTag> = availableTags
+	@Volatile private var discoveredTags: Set<MangaTag>? = null
+
+	override suspend fun getAvailableTags(): Set<MangaTag> {
+		discoveredTags?.let { return it }
+		if (cfg.genres != AsuraConfig.DEFAULT_GENRES) return availableTags
+		val doc = fetchDoc("https://$domain${cfg.browsePath}")
+		val props = doc.selectFirst("astro-island[component-url*='BrowseFilters']")
+			?.attr("props")?.toJSONObjectOrNull()
+		val genres = props?.optJSONArray("availableGenres")?.optJSONArray(1) ?: return availableTags
+		val tags = (0 until genres.length()).mapNotNullTo(LinkedHashSet()) { index ->
+			val genre = genres.optJSONArray(index)?.optJSONObject(1) ?: return@mapNotNullTo null
+			val id = genre.optJSONArray("id")?.optInt(1, -1) ?: -1
+			val title = genre.optJSONArray("name")?.optString(1).orEmpty()
+			val slug = genre.optJSONArray("slug")?.optString(1).orEmpty()
+			val key = slug.ifBlank { if (id >= 0) id.toString() else "" }
+			if (key.isBlank() || title.isBlank()) null else MangaTag(title = title, key = key, source = source.id)
+		}
+		return tags.ifEmpty { availableTags }.also { discoveredTags = it }
+	}
 
 	// -----------------------------------------------------------------------------------------
 	// Details + chapters (kotatsu getDetails)

@@ -160,3 +160,30 @@ neutral. The neutral-tool posture must be maintained deliberately:
 
 The data-driven model is what makes the neutral-tool posture *credible*; it does not make the
 posture *automatic*. Keep it neutral on purpose.
+
+## Adding or changing an engine
+
+A source needs three things, and the test suite fails when any one is missing:
+
+1. **The engine** — `engine/<Name>Engine.kt` with an `object <Name>EngineFactory` (or a class with a
+   `create(def, context)` method) and a `const val ENGINE_KEY`.
+2. **The registry line** — one entry in `engine/EngineRegistry.kt` mapping the key to the factory.
+   There is no reflection: an unregistered engine compiles and is unreachable.
+3. **At least one row** — `repo/<key>.json` with `"engine": "<key>"`, a live `domain` and
+   `"broken": false`, plus the key in the `engine` enum of `schema/SourceDef.schema.json`.
+
+Then regenerate and verify:
+
+```sh
+python3 tools/build-catalogue.py        # repo/*.json -> catalogue.json
+python3 tools/generate-overlays.py      # patches.json -> blocked-sources.json (+ client overlays)
+python3 tools/validate-catalogue.py     # schema check
+./gradlew test                          # unit tests + EngineRegistryCoverageTest
+./gradlew verifyAll --args="2 20000 <key>"   # live popular -> details -> pages for that engine
+```
+
+Hosts compile these sources directly (the helper and desktop through `nyora-shared-datadriven/data`,
+Android through its `:engine` module, iOS through `nyora-ios-engine/data`), so a new engine reaches
+every platform the moment their `data` submodule is pinned to the commit that carries it. The
+`nyora-engine` compiler in the Nyora workspace does that pinning and the per-host builds in one run;
+see its README.

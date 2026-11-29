@@ -103,7 +103,16 @@ internal class WeebCentralEngine(
 	// getPopular/getLatest/search all funnel through the same endpoint with a different sort.
 	// -----------------------------------------------------------------------------------------
 
-	override suspend fun getPopular(page: Int): List<Manga> =
+	override val multiValueFilters: Set<String> = setOf("State", "Type", "Rating")
+
+	override val advancedFilterOptions: Map<String, List<String>>
+        get() = linkedMapOf(
+        "Sort" to availableSortOrders.map { it.name }, "Tags" to emptyList(), "Excluded tags" to emptyList(),
+        "State" to listOf("ONGOING", "FINISHED", "ABANDONED", "PAUSED"),
+        "Type" to listOf("MANGA", "MANHWA", "MANHUA", "COMICS"), "Rating" to listOf("SAFE", "SUGGESTIVE"),
+    )
+
+    override suspend fun getPopular(page: Int): List<Manga> =
 		listPage(page, SortOrder.POPULARITY, null, MangaListFilter.EMPTY)
 
 	override suspend fun getLatest(page: Int): List<Manga> =
@@ -112,7 +121,7 @@ internal class WeebCentralEngine(
 	override suspend fun search(page: Int, query: String?, filter: MangaListFilter): List<Manga> {
 		val q = query?.takeIf { it.isNotEmpty() } ?: filter.query
 		// RELEVANCE when there is a query to rank by, else fall back to the default browse order.
-		val order = if (!q.isNullOrEmpty()) SortOrder.RELEVANCE else SortOrder.POPULARITY
+		val order = filter.sortOrder?.takeIf { it in availableSortOrders } ?: (if (!q.isNullOrEmpty()) SortOrder.RELEVANCE else SortOrder.POPULARITY)
 		return listPage(page, order, q, filter)
 	}
 

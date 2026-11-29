@@ -34,8 +34,10 @@ jobs:
           distribution: temurin
           java-version: '17'
       - uses: gradle/actions/setup-gradle@v6
-      - name: Compile the engine runtime
-        run: ./gradlew compileKotlin --no-daemon --console=plain
+      - name: Compile and test the engine runtime
+        # EngineRegistryCoverageTest: every engine registered, every live row renderable, every
+        # engine reachable from a row, and the catalogue complete for every client platform.
+        run: ./gradlew test --no-daemon --console=plain
       - name: Publish artifact to local maven (smoke test)
         run: ./gradlew publishToMavenLocal -x test --no-daemon --console=plain
 

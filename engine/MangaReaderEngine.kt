@@ -104,7 +104,21 @@ class MangaReaderEngine(
     override val availableSortOrders: Set<SortOrder>
         get() = cfg.sortOrders?.toSet() ?: DEFAULT_SORT_ORDERS
 
-    override val capabilities: FilterCapabilities get() = cfg.capabilities
+    override val capabilities: FilterCapabilities get() = cfg.capabilities.copy(
+        searchWithFilters = cfg.capabilities.searchWithFilters &&
+            (listCfg.page.mode == PageMode.QUERY_FIRST || listCfg.search.mode == SearchMode.BROWSE),
+    )
+
+    override val advancedFilterOptions: Map<String, List<String>>
+        get() = if (listCfg.pagedRequest != null) emptyMap() else buildMap {
+        put("Sort", availableSortOrders.map { it.name })
+        put("Tags", emptyList())
+        if (capabilities.tagsExclusion) put("Excluded tags", emptyList())
+        getFilterOptions().availableStates.map { it.name }.takeIf { it.isNotEmpty() }?.let { put("State", it) }
+        getFilterOptions().availableContentTypes.takeIf { it.isNotEmpty() }?.let { put("Type", it) }
+        if (capabilities.year && listCfg.yearParam != null) put("Year", emptyList())
+        if (capabilities.authorSearch && listCfg.authorParam != null) put("Author", emptyList())
+    }
 
     override suspend fun getPopular(page: Int): List<Manga> =
         getListPage(page, SortOrder.POPULARITY, MangaListFilter.EMPTY)
@@ -113,7 +127,7 @@ class MangaReaderEngine(
         getListPage(page, SortOrder.UPDATED, MangaListFilter.EMPTY)
 
     override suspend fun search(page: Int, query: String?, filter: MangaListFilter): List<Manga> {
-        val order = cfg.defaultSortOrder ?: SortOrder.UPDATED
+        val order = filter.sortOrder?.takeIf { it in availableSortOrders } ?: (cfg.defaultSortOrder ?: SortOrder.UPDATED)
         val effective = if (query.isNullOrEmpty()) filter else filter.copy(query = query)
         return getListPage(page, order, effective)
     }
@@ -208,7 +222,9 @@ class MangaReaderEngine(
                 append("https://").append(host)
                 when (listCfg.search.mode) {
                     SearchMode.PATH_PAGE -> {
-                        // base: /page/{n}/?s={q}
+                        // WordPress can be installed in a subdirectory, e.g. /wp.
+                        // An absent prefix preserves the stock /page/{n}/?s={q} route.
+                        append(listCfg.search.path?.trimEnd('/').orEmpty())
                         append("/page/").append(wpPage).append("/?")
                         append(listCfg.search.param).append('=').append(query!!.urlEncoded())
                     }
