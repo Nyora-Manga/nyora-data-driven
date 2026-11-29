@@ -363,16 +363,17 @@ class MadaraEngine(
 		var answered = false
 		for (route in routes) {
 			if (route == null) continue
-			val page = try {
-				route()
-			} catch (e: CancellationException) {
-				throw e
-			} catch (e: Exception) {
-				if (e.isAntiBotSignal()) throw e
-				if (firstFailure == null) firstFailure = e
+			// runCatching rather than an explicit catch-with-continue: GraalVM 22.1 (the iOS native
+			// image) rejects that bytecode shape in a suspend loop ("mismatch in rethrowException flag").
+			val attempt = runCatching { route() }
+			val failure = attempt.exceptionOrNull()
+			if (failure != null) {
+				if (failure is CancellationException || failure.isAntiBotSignal()) throw failure
+				if (firstFailure == null) firstFailure = failure
 				continue
 			}
 			answered = true
+			val page = attempt.getOrThrow()
 			if (page.isNotEmpty()) return page
 		}
 		if (!answered) firstFailure?.let { throw it }
