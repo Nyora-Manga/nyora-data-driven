@@ -338,8 +338,46 @@ class AtsuMoeEngine(
     // -----------------------------------------------------------------------------------------
 
     private suspend fun fetchJson(url: String): JSONObject {
-        val resp = ctx.http(HttpRequest(url = url, method = "GET"))
-        return JSONObject(resp.body)
+        var failure: Exception? = null
+        // Every sibling engine guards the HTTP status before parsing; atsu.moe must too.
+        // Feeding an error page, a challenge, or a truncated body to JSONObject() surfaces as
+        // the opaque "A JSONObject text must begin with '{'" and blanks the whole listing. A
+        // recognised Cloudflare challenge is already turned into a verification request before
+        // it reaches here, so a non-JSON body now is a transient: retry the idempotent GET once,
+        // then fail with the status and a short excerpt so the cause is legible.
+        repeat(2) { attempt ->
+            val resp = ctx.http(HttpRequest(url = url, method = "GET"))
+            if (resp.code in 200..299 && resp.body.trimStart().startsWith("{")) {
+                try {
+                    return JSONObject(resp.body)
+                } catch (error: org.json.JSONException) {
+                    failure = badJsonResponse(url, resp, error.message)
+                }
+            } else {
+                failure = badJsonResponse(url, resp, null)
+            }
+            if (attempt == 0) kotlinx.coroutines.delay(150L)
+        }
+        throw failure ?: java.io.IOException("atsu.moe request did not return JSON: $url")
+    }
+
+    private fun badJsonResponse(url: String, resp: HttpResponse, parseError: String?): java.io.IOException {
+        val path = runCatching {
+            val uri = java.net.URI(url)
+            uri.rawPath + (uri.rawQuery?.let { "?$it" } ?: "")
+        }.getOrNull() ?: url
+        val contentType = resp.headers.entries
+            .firstOrNull { it.key.equals("Content-Type", ignoreCase = true) }?.value ?: "unknown"
+        val excerpt = resp.body.take(160).replace(Regex("\\s+"), " ").trim()
+        return java.io.IOException(
+            buildString {
+                append("atsu.moe GET ").append(path)
+                append(" returned HTTP ").append(resp.code)
+                append(" (").append(contentType).append("); expected a JSON object")
+                if (parseError != null) append("; ").append(parseError)
+                if (excerpt.isNotEmpty()) append("; body: \"").append(excerpt).append('"')
+            },
+        )
     }
 
     /**
