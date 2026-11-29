@@ -22,8 +22,11 @@ class EngineRegistryCoverageTest {
         .sortedBy { it.name }
         .flatMap { file -> JSONArray(file.readText()).let { rows -> (0 until rows.length()).map(rows::getJSONObject) } }
 
-    /** Engines a host serves with its own native adapter instead of a bundled data engine. */
-    private val nativelyServed = setOf("mangafire")
+    /**
+     * Engines a host may serve with its own native adapter instead of a bundled data engine. Empty since
+     * MangaFire gained a bundled engine: every live row now renders on every host from this repo alone.
+     */
+    private val nativelyServed = emptySet<String>()
 
     @Test
     fun everyDeclaredEngineFactoryIsRegistered() {

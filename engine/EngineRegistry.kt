@@ -87,6 +87,7 @@ object EngineRegistry {
         "demonicscans"   to Creator(DemonicScansEngineFactory::create),
         "mangaball"      to Creator(MangaBallEngineFactory::create),
         "mangabuddy"      to Creator(MangaBuddyEngineFactory::create),
+        "mangafire"      to Creator(MangaFireEngineFactory::create),
         "mangakawaii"    to Creator(MangaKawaiiEngineFactory::create),
         "mangapill"      to Creator(MangaPillEngineFactory::create),
         "mangaplus"      to Creator(MangaPlusEngineFactory::create),
