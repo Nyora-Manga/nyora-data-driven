@@ -1839,11 +1839,12 @@
    "engine": "keyoapp",
    "domain": "rezoscans.com",
    "altDomains": [],
-   "broken": false,
+   "broken": true,
    "config": {},
    "antiBot": "cloudflare",
    "cfWall": "B",
-   "needsCustomLogic": false
+   "needsCustomLogic": false,
+   "brokenReason": "domain does not resolve"
   },
   {
    "id": "SCANS4U",
@@ -2095,13 +2096,12 @@
    "engine": "madara",
    "domain": "anisascans.in",
    "altDomains": [],
-   "broken": true,
+   "broken": false,
    "pageSize": 36,
    "config": {
     "datePattern": "dd MMM, yyyy"
    },
-   "needsCustomLogic": false,
-   "brokenReason": "domain does not resolve"
+   "needsCustomLogic": false
   },
   {
    "id": "ANISA_MANGA",
@@ -2320,12 +2320,13 @@
    "engine": "madara",
    "domain": "mantrazscaan.com",
    "altDomains": [],
-   "broken": false,
+   "broken": true,
    "pageSize": 12,
    "config": {
     "datePattern": "dd/MM/yyyy"
    },
-   "needsCustomLogic": false
+   "needsCustomLogic": false,
+   "brokenReason": "domain does not resolve"
   },
   {
    "id": "ARTHUR_SCAN",
@@ -2426,12 +2427,13 @@
    "engine": "madara",
    "domain": "asurascans.com.tr",
    "altDomains": [],
-   "broken": false,
+   "broken": true,
    "pageSize": 12,
    "config": {
     "tagPrefix": "tur/"
    },
-   "needsCustomLogic": false
+   "needsCustomLogic": false,
+   "brokenReason": "domain does not resolve"
   },
   {
    "id": "ASURASCANS_US",
@@ -3484,13 +3486,12 @@
    "engine": "madara",
    "domain": "fbsquadx.com",
    "altDomains": [],
-   "broken": true,
+   "broken": false,
    "pageSize": 12,
    "config": {
     "datePattern": "dd/MM/yyyy"
    },
-   "needsCustomLogic": false,
-   "brokenReason": "domain does not resolve"
+   "needsCustomLogic": false
   },
   {
    "id": "FECOMICC",
@@ -3518,13 +3519,12 @@
    "engine": "madara",
    "domain": "fenixproject.site",
    "altDomains": [],
-   "broken": true,
+   "broken": false,
    "pageSize": 10,
    "config": {
     "datePattern": "dd/MM/yyyy"
    },
-   "needsCustomLogic": false,
-   "brokenReason": "domain does not resolve"
+   "needsCustomLogic": false
   },
   {
    "id": "FIRESCANS",
@@ -3790,13 +3790,12 @@
    "engine": "madara",
    "domain": "ghostscan.xyz",
    "altDomains": [],
-   "broken": true,
+   "broken": false,
    "pageSize": 24,
    "config": {
     "datePattern": "dd 'de' MMMMM 'de' yyyy"
    },
-   "needsCustomLogic": false,
-   "brokenReason": "domain does not resolve"
+   "needsCustomLogic": false
   },
   {
    "id": "GLORYMANGA",
@@ -3998,10 +3997,11 @@
    "engine": "madara",
    "domain": "harmony-scan.fr",
    "altDomains": [],
-   "broken": false,
+   "broken": true,
    "pageSize": 12,
    "config": {},
-   "needsCustomLogic": false
+   "needsCustomLogic": false,
+   "brokenReason": "domain does not resolve"
   },
   {
    "id": "HAYALISTIC",
@@ -4294,10 +4294,11 @@
    "engine": "madara",
    "domain": "hhentai.fr",
    "altDomains": [],
-   "broken": false,
+   "broken": true,
    "pageSize": 12,
    "config": {},
-   "needsCustomLogic": false
+   "needsCustomLogic": false,
+   "brokenReason": "domain does not resolve"
   },
   {
    "id": "HIKARISCAN",
@@ -4321,13 +4322,14 @@
    "engine": "madara",
    "domain": "hiper.cool",
    "altDomains": [],
-   "broken": false,
+   "broken": true,
    "pageSize": 20,
    "config": {
     "tagPrefix": "manga-tag/",
     "stylePage": ""
    },
-   "needsCustomLogic": false
+   "needsCustomLogic": false,
+   "brokenReason": "domain does not resolve"
   },
   {
    "id": "HIPERDEX",
@@ -4441,13 +4443,12 @@
    "engine": "madara",
    "domain": "01.hwago.xyz",
    "altDomains": [],
-   "broken": true,
+   "broken": false,
    "pageSize": 12,
    "config": {
     "datePattern": "d MMMM yyyy"
    },
-   "needsCustomLogic": false,
-   "brokenReason": "domain does not resolve"
+   "needsCustomLogic": false
   },
   {
    "id": "ILLUSIONSCAN",
@@ -5649,12 +5650,13 @@
    "engine": "madara",
    "domain": "mangazin.org",
    "altDomains": [],
-   "broken": false,
+   "broken": true,
    "pageSize": 12,
    "config": {
     "datePattern": "MM/dd/yyyy"
    },
-   "needsCustomLogic": false
+   "needsCustomLogic": false,
+   "brokenReason": "domain does not resolve"
   },
   {
    "id": "MANGABOB",
@@ -5942,15 +5944,14 @@
    "engine": "madara",
    "domain": "mangahona.pl",
    "altDomains": [],
-   "broken": true,
+   "broken": false,
    "pageSize": 12,
    "config": {
     "datePattern": "yyyy-MM-dd"
    },
    "antiBot": "cloudflare",
    "cfWall": "A",
-   "needsCustomLogic": false,
-   "brokenReason": "domain does not resolve"
+   "needsCustomLogic": false
   },
   {
    "id": "MANGAHUB",
@@ -6548,15 +6549,14 @@
    "engine": "madara",
    "domain": "manga-sehri.com",
    "altDomains": [],
-   "broken": true,
+   "broken": false,
    "pageSize": 18,
    "config": {
     "datePattern": "dd/MM/yyyy"
    },
    "antiBot": "cloudflare",
    "cfWall": "B",
-   "needsCustomLogic": false,
-   "brokenReason": "domain does not resolve"
+   "needsCustomLogic": false
   },
   {
    "id": "MANGASEHRINET",
@@ -6906,10 +6906,11 @@
    "engine": "madara",
    "domain": "mangazin.org",
    "altDomains": [],
-   "broken": false,
+   "broken": true,
    "pageSize": 12,
    "config": {},
-   "needsCustomLogic": false
+   "needsCustomLogic": false,
+   "brokenReason": "domain does not resolve"
   },
   {
    "id": "MANGAZODIAC",
@@ -7431,7 +7432,7 @@
    "engine": "madara",
    "domain": "manhwahentai.net",
    "altDomains": [],
-   "broken": false,
+   "broken": true,
    "pageSize": 20,
    "config": {
     "tagPrefix": "webtoon-genre/",
@@ -7439,7 +7440,8 @@
     "withoutAjax": true,
     "postReq": true
    },
-   "needsCustomLogic": true
+   "needsCustomLogic": true,
+   "brokenReason": "domain does not resolve"
   },
   {
    "id": "MANHWAHENTAITO",
@@ -7580,14 +7582,15 @@
    "engine": "madara",
    "domain": "manhwaraw18.com",
    "altDomains": [],
-   "broken": false,
+   "broken": true,
    "pageSize": 12,
    "config": {
     "postReq": true,
     "listUrl": "manhwa-raw/",
     "tagPrefix": "manhwa-raw-genre/"
    },
-   "needsCustomLogic": false
+   "needsCustomLogic": false,
+   "brokenReason": "domain does not resolve"
   },
   {
    "id": "MANHWASCO",
@@ -7661,7 +7664,7 @@
    "engine": "madara",
    "domain": "manhwaz.com",
    "altDomains": [],
-   "broken": true,
+   "broken": false,
    "pageSize": 40,
    "config": {
     "listUrl": "genre/manhwa",
@@ -7671,8 +7674,7 @@
      "testAsync": "div.list-chapter"
     }
    },
-   "needsCustomLogic": true,
-   "brokenReason": "domain does not resolve"
+   "needsCustomLogic": true
   },
   {
    "id": "MANHWA_ES",
@@ -8216,15 +8218,14 @@
    "engine": "madara",
    "domain": "neroxus.com.br",
    "altDomains": [],
-   "broken": true,
+   "broken": false,
    "pageSize": 10,
    "config": {
     "datePattern": "MMM d, yyyy"
    },
    "antiBot": "cloudflare",
    "cfWall": "A",
-   "needsCustomLogic": false,
-   "brokenReason": "domain does not resolve"
+   "needsCustomLogic": false
   },
   {
    "id": "NEWMANHUA",
@@ -8525,13 +8526,14 @@
    "engine": "madara",
    "domain": "mantrazscaan.com",
    "altDomains": [],
-   "broken": false,
+   "broken": true,
    "pageSize": 12,
    "config": {
     "datePattern": "dd/MM/yyyy",
     "tagPrefix": "generos-de-manga/"
    },
-   "needsCustomLogic": false
+   "needsCustomLogic": false,
+   "brokenReason": "domain does not resolve"
   },
   {
    "id": "PANTHEONSCAN",
@@ -9120,11 +9122,10 @@
    "engine": "madara",
    "domain": "reset-scans.org",
    "altDomains": [],
-   "broken": true,
+   "broken": false,
    "pageSize": 20,
    "config": {},
-   "needsCustomLogic": false,
-   "brokenReason": "domain does not resolve"
+   "needsCustomLogic": false
   },
   {
    "id": "RHPLUSMANGA",
@@ -9263,7 +9264,7 @@
    "engine": "madara",
    "domain": "roseveil.org",
    "altDomains": [],
-   "broken": false,
+   "broken": true,
    "pageSize": 12,
    "config": {
     "datePattern": "MMMM dd, yyyy",
@@ -9289,7 +9290,8 @@
      "authorSearch": true
     }
    },
-   "needsCustomLogic": true
+   "needsCustomLogic": true,
+   "brokenReason": "domain does not resolve"
   },
   {
    "id": "RUAHAPCHANHDAY",
@@ -10346,13 +10348,12 @@
    "engine": "madara",
    "domain": "webtoonscan.com",
    "altDomains": [],
-   "broken": true,
+   "broken": false,
    "pageSize": 20,
    "config": {},
    "antiBot": "cloudflare",
    "cfWall": "B",
-   "needsCustomLogic": false,
-   "brokenReason": "domain does not resolve"
+   "needsCustomLogic": false
   },
   {
    "id": "WEBTOONTR",
@@ -10583,10 +10584,11 @@
    "engine": "madara",
    "domain": "yaoiflix.me",
    "altDomains": [],
-   "broken": false,
+   "broken": true,
    "pageSize": 16,
    "config": {},
-   "needsCustomLogic": false
+   "needsCustomLogic": false,
+   "brokenReason": "domain does not resolve"
   },
   {
    "id": "YAOIHUB",
@@ -10776,7 +10778,7 @@
    "engine": "madara",
    "domain": "yurilabs.my.id",
    "altDomains": [],
-   "broken": true,
+   "broken": false,
    "pageSize": 30,
    "config": {
     "withoutAjax": true,
@@ -10789,8 +10791,7 @@
      "multipleTags": false
     }
    },
-   "needsCustomLogic": true,
-   "brokenReason": "domain does not resolve"
+   "needsCustomLogic": true
   },
   {
    "id": "YURILIVE",
@@ -14366,7 +14367,7 @@
    "lang": "tr",
    "engine": "mangareader",
    "domain": "mangakoleji.com",
-   "broken": false,
+   "broken": true,
    "pageSize": 20,
    "config": {
     "pageSize": 20,
@@ -14375,7 +14376,8 @@
      "tagsExclusion": true
     }
    },
-   "needsCustomLogic": false
+   "needsCustomLogic": false,
+   "brokenReason": "domain does not resolve"
   },
   {
    "id": "mangakyo",
@@ -14503,7 +14505,7 @@
    "lang": "id",
    "engine": "mangareader",
    "domain": "mangashiro.me",
-   "broken": false,
+   "broken": true,
    "pageSize": 20,
    "config": {
     "pageSize": 20,
@@ -14515,7 +14517,8 @@
    },
    "antiBot": "cloudflare",
    "cfWall": "B",
-   "needsCustomLogic": false
+   "needsCustomLogic": false,
+   "brokenReason": "domain does not resolve"
   },
   {
    "id": "mangasiginagi",
@@ -14631,7 +14634,7 @@
    "lang": "en",
    "engine": "mangareader",
    "domain": "mangatx.cc",
-   "broken": false,
+   "broken": true,
    "pageSize": 30,
    "config": {
     "pageSize": 30,
@@ -14641,7 +14644,8 @@
    },
    "antiBot": "cloudflare",
    "cfWall": "A",
-   "needsCustomLogic": false
+   "needsCustomLogic": false,
+   "brokenReason": "domain does not resolve"
   },
   {
    "id": "mangayaro",
@@ -14667,7 +14671,7 @@
    "contentType": "HENTAI",
    "engine": "mangareader",
    "domain": "manhuascan.us",
-   "broken": false,
+   "broken": true,
    "pageSize": 30,
    "config": {
     "pageSize": 30,
@@ -14677,7 +14681,8 @@
    },
    "antiBot": "cloudflare",
    "cfWall": "A",
-   "needsCustomLogic": false
+   "needsCustomLogic": false,
+   "brokenReason": "domain does not resolve"
   },
   {
    "id": "manhwa_freak",
@@ -15981,7 +15986,7 @@
    "lang": "pl",
    "engine": "mangareader",
    "domain": "skanlacje-feniksy.pl",
-   "broken": true,
+   "broken": false,
    "pageSize": 10,
    "config": {
     "pageSize": 10,
@@ -15991,8 +15996,7 @@
      "tagsExclusion": false
     }
    },
-   "needsCustomLogic": false,
-   "brokenReason": "domain does not resolve"
+   "needsCustomLogic": false
   },
   {
    "id": "sky_manga",
@@ -16035,13 +16039,14 @@
    "lang": "en",
    "engine": "mangareader",
    "domain": "snowmachinetranslation.com",
-   "broken": false,
+   "broken": true,
    "pageSize": 24,
    "config": {
     "pageSize": 24,
     "searchPageSize": 10
    },
-   "needsCustomLogic": false
+   "needsCustomLogic": false,
+   "brokenReason": "domain does not resolve"
   },
   {
    "id": "snowscans",
@@ -16742,7 +16747,7 @@
    "lang": "en",
    "engine": "mangareader",
    "domain": "witchscans.com",
-   "broken": true,
+   "broken": false,
    "pageSize": 20,
    "config": {
     "pageSize": 20,
@@ -16753,8 +16758,7 @@
    },
    "antiBot": "cloudflare",
    "cfWall": "A",
-   "needsCustomLogic": false,
-   "brokenReason": "domain does not resolve"
+   "needsCustomLogic": false
   },
   {
    "id": "witcomics",
@@ -18763,7 +18767,7 @@
    "contentType": "MANGA",
    "engine": "wpcomics",
    "domain": "nettruyen1905.com",
-   "broken": true,
+   "broken": false,
    "pageSize": 20,
    "config": {
     "pageSize": 20,
@@ -18788,8 +18792,7 @@
      "search": true
     }
    },
-   "needsCustomLogic": true,
-   "brokenReason": "domain does not resolve"
+   "needsCustomLogic": true
   },
   {
    "id": "nettruyenfe",
@@ -18799,7 +18802,7 @@
    "contentType": "MANGA",
    "engine": "wpcomics",
    "domain": "nettruyen1905.com",
-   "broken": true,
+   "broken": false,
    "pageSize": 20,
    "config": {
     "pageSize": 20,
@@ -18824,8 +18827,7 @@
      "search": true
     }
    },
-   "needsCustomLogic": true,
-   "brokenReason": "domain does not resolve"
+   "needsCustomLogic": true
   },
   {
    "id": "nettruyenhe",
@@ -18872,7 +18874,7 @@
    "contentType": "MANGA",
    "engine": "wpcomics",
    "domain": "nettruyen1905.com",
-   "broken": true,
+   "broken": false,
    "pageSize": 20,
    "config": {
     "pageSize": 20,
@@ -18897,8 +18899,7 @@
      "search": true
     }
    },
-   "needsCustomLogic": true,
-   "brokenReason": "domain does not resolve"
+   "needsCustomLogic": true
   },
   {
    "id": "nettruyenssr",
@@ -18908,7 +18909,7 @@
    "contentType": "MANGA",
    "engine": "wpcomics",
    "domain": "nettruyen1905.com",
-   "broken": true,
+   "broken": false,
    "pageSize": 20,
    "config": {
     "pageSize": 20,
@@ -18933,8 +18934,7 @@
      "search": true
     }
    },
-   "needsCustomLogic": true,
-   "brokenReason": "domain does not resolve"
+   "needsCustomLogic": true
   },
   {
    "id": "nettruyenuu",
@@ -18944,7 +18944,7 @@
    "contentType": "MANGA",
    "engine": "wpcomics",
    "domain": "nettruyen1905.com",
-   "broken": true,
+   "broken": false,
    "pageSize": 20,
    "config": {
     "pageSize": 20,
@@ -18969,8 +18969,7 @@
      "search": true
     }
    },
-   "needsCustomLogic": true,
-   "brokenReason": "domain does not resolve"
+   "needsCustomLogic": true
   },
   {
    "id": "nettruyenvie",
@@ -19055,7 +19054,7 @@
    "contentType": "MANGA",
    "engine": "wpcomics",
    "domain": "www.toptruyentv11.com",
-   "broken": true,
+   "broken": false,
    "pageSize": 36,
    "config": {
     "pageSize": 36,
@@ -19072,8 +19071,7 @@
    },
    "antiBot": "cloudflare",
    "cfWall": "B",
-   "needsCustomLogic": true,
-   "brokenReason": "domain does not resolve"
+   "needsCustomLogic": true
   },
   {
    "id": "xoxocomics",
@@ -19562,11 +19560,12 @@
    "lang": "id",
    "engine": "zeistmanga",
    "domain": "www.okyykomik.my.id",
-   "broken": false,
+   "broken": true,
    "pageSize": 12,
    "config": {},
    "antiBot": "cloudflare",
-   "cfWall": "A"
+   "cfWall": "A",
+   "brokenReason": "domain does not resolve"
   },
   {
    "id": "raysscan",
@@ -19976,6 +19975,6 @@
   }
  ],
  "count": 1108,
- "liveCount": 600,
- "hash": "1a916a180577dec6"
+ "liveCount": 601,
+ "hash": "93e8a377a29b74e4"
 }
