@@ -27,6 +27,23 @@ class EightMusesEngineTest {
     }
 
     @Test
+    fun albumsTitledOnlyByDisplayNameAreListedAndUsedAsChapterTitles() = runBlocking {
+        val context = RecordingEngineContext {
+            response(it, if (it.url.contains("/album/")) {
+                """{"album":{"displayName":"Collection","permalink":"collection"},"page":1,"pages":0,"albums":[{"displayName":"Book 1","permalink":"collection/book-1"}],"pictures":[]}"""
+            } else {
+                """{"page":1,"pages":6,"albums":[{"displayName":"Various Authors","permalink":"Various-Authors","cover":{"publicUri":"cover-1"}}]}"""
+            })
+        }
+        val engine = engine(context)
+        val popular = engine.getPopular(0)
+        val details = engine.getDetails(popular.single())
+        assertEquals(listOf("Various Authors"), popular.map { it.title })
+        assertEquals("Collection", details.title)
+        assertEquals(listOf("Book 1"), details.chapters!!.map { it.title })
+    }
+
+    @Test
     fun collectionChaptersLoadEveryPagePreserveOrderAndDeduplicate() = runBlocking {
         val context = RecordingEngineContext {
             response(it, if (it.url.contains("/2?")) {

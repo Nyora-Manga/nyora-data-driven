@@ -45,9 +45,10 @@ class EightMusesEngine(override val source: SourceDef, private val ctx: EngineCo
     private fun list(state: AlbumState): List<Manga> = state.json.objects("albums")
         .filterNot(::locked)
         .map { album ->
-            val url = albumPath(album.getString("permalink"))
+            val permalink = album.getString("permalink")
+            val url = albumPath(permalink)
             Manga(
-                id = url, title = album.getString("name"), url = url, publicUrl = absolute(url),
+                id = url, title = title(album) ?: permalink.substringAfterLast('/'), url = url, publicUrl = absolute(url),
                 coverUrl = album.optJSONObject("cover")?.optString("publicUri")?.takeIf(String::isNotBlank)
                     ?.let { imageUrl(state, it, "th") },
                 isNsfw = source.nsfw, contentRating = rating(), source = source.id,
@@ -60,23 +61,23 @@ class EightMusesEngine(override val source: SourceDef, private val ctx: EngineCo
         val album = requireAlbum(first)
         val pictures = first.json.objects("pictures")
         val chapters = if (pictures.isNotEmpty()) {
-            listOf(MangaChapter(id = path, title = album.optString("name", manga.title), number = 1f,
+            listOf(MangaChapter(id = path, title = title(album) ?: manga.title, number = 1f,
                 url = path, source = source.id))
         } else {
             val states = albumPages(path, first)
             if (states.any { it.json.objects("pictures").isNotEmpty() }) {
-                listOf(MangaChapter(id = path, title = album.optString("name", manga.title), number = 1f,
+                listOf(MangaChapter(id = path, title = title(album) ?: manga.title, number = 1f,
                     url = path, source = source.id))
             } else states.flatMap { it.json.objects("albums") }.filterNot(::locked)
                 .distinctBy { it.getString("permalink") }.mapIndexed { index, child ->
                     val url = albumPath(child.getString("permalink"))
-                    MangaChapter(id = url, title = child.optString("name"), number = index + 1f,
+                    MangaChapter(id = url, title = title(child).orEmpty(), number = index + 1f,
                         url = url, source = source.id)
                 }
         }
         if (chapters.isEmpty()) throw ParseException("Album has no publicly readable comics", first.url)
         return manga.copy(
-            title = album.optString("name", manga.title), chapters = chapters,
+            title = title(album) ?: manga.title, chapters = chapters,
             isNsfw = source.nsfw, contentRating = rating(),
             coverUrl = album.optJSONObject("_cover")?.optString("publicUri")?.takeIf(String::isNotBlank)
                 ?.let { imageUrl(first, it, "th") } ?: manga.coverUrl,
@@ -195,6 +196,9 @@ class EightMusesEngine(override val source: SourceDef, private val ctx: EngineCo
 
     private fun absolute(url: String): String = URI("$origin/").resolve(url).toString()
     private fun albumPath(permalink: String): String = "/comics/album/${permalink.trim('/')}"
+    /** Listing rows carry only `displayName`; album pages carry both it and the older `name`. */
+    private fun title(album: JSONObject): String? = sequenceOf("displayName", "name")
+        .map { album.optString(it).trim() }.firstOrNull(String::isNotEmpty)
     private fun locked(value: JSONObject): Boolean = value.optBoolean("isPrivate") || value.optBoolean("isLocked")
     private fun rating() = if (source.nsfw) ContentRating.ADULT else ContentRating.SAFE
     private fun JSONObject.objects(key: String): List<JSONObject> {
